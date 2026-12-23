@@ -10,7 +10,8 @@ public flow one_paragraph(text: string) -> DocumentAst ![] {
 
 public flow count_blocks(ast: DocumentAst) -> i32 ![] {
     var count = 0;
-    for item in ast.blocks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in ast.blocks {
         count = count + 1;
     }
     return count;
@@ -18,7 +19,8 @@ public flow count_blocks(ast: DocumentAst) -> i32 ![] {
 
 public flow count_kind(ast: DocumentAst, kind: string) -> i32 ![] {
     var count = 0;
-    for item in ast.blocks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in ast.blocks {
         if item.kind == kind {
             count = count + 1;
         }
@@ -28,7 +30,8 @@ public flow count_kind(ast: DocumentAst, kind: string) -> i32 ![] {
 
 public flow count_heading_level(ast: DocumentAst, level: i32) -> i32 ![] {
     var count = 0;
-    for item in ast.blocks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in ast.blocks {
         if item.kind == "heading" && item.level == level {
             count = count + 1;
         }
@@ -37,7 +40,8 @@ public flow count_heading_level(ast: DocumentAst, level: i32) -> i32 ![] {
 }
 
 public flow ast_is_valid(ast: DocumentAst) -> bool ![] {
-    for item in ast.blocks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in ast.blocks {
         if !is_valid_block(item) {
             return false;
         }

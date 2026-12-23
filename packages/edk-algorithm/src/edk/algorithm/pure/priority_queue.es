@@ -1,7 +1,5 @@
 module edk.algorithm.pure.priority_queue;
 
-import edk.algorithm.pure.array_helpers.count_i32;
-
 public alias PriorityItem = {
     value: i32,
     priority: i32,
@@ -19,7 +17,7 @@ public alias PriorityPop = {
 };
 
 public flow priority_item(value: i32, priority: i32, sequence: i32) -> PriorityItem ![] {
-    return PriorityItem {
+    return {
         value = value,
         priority = priority,
         sequence = sequence,
@@ -28,12 +26,13 @@ public flow priority_item(value: i32, priority: i32, sequence: i32) -> PriorityI
 
 public flow empty_queue() -> PriorityItemQueue ![] {
     let items: Array<PriorityItem> = [];
-    return PriorityItemQueue { items = items };
+    return { items = items };
 }
 
 public flow queue_size(queue: PriorityItemQueue) -> i32 ![] {
     var count = 0;
-    for item in queue.items limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in queue.items {
         count = count + 1;
     }
     return count;
@@ -44,7 +43,7 @@ public flow is_empty(queue: PriorityItemQueue) -> bool ![] {
 }
 
 public flow push(queue: PriorityItemQueue, item: PriorityItem) -> PriorityItemQueue ![] {
-    return PriorityItemQueue { items = queue.items.push(item) };
+    return { items = queue.items.push(item) };
 }
 
 flow higher_priority(left: PriorityItem, right: PriorityItem) -> bool ![] {
@@ -58,13 +57,13 @@ flow higher_priority(left: PriorityItem, right: PriorityItem) -> bool ![] {
 }
 
 flow sentinel_item() -> PriorityItem ![] {
-    return PriorityItem { value = 0, priority = 0, sequence = 0 };
+    return { value = 0, priority = 0, sequence = 0 };
 }
 
-public flow peek_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError>] {
+public flow peek_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError>, Error<BudgetExceeded>] {
     let size = queue_size(queue);
     if size == 0 {
-        return PriorityPop {
+        return {
             found = false,
             item = sentinel_item(),
             queue = queue,
@@ -73,24 +72,25 @@ public flow peek_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError
 
     var best_index = 0;
     var i = 1;
-    while i < size limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while i < size {
         if higher_priority(queue.items[i], queue.items[best_index]) {
             best_index = i;
         }
         i = i + 1;
     }
 
-    return PriorityPop {
+    return {
         found = true,
         item = queue.items[best_index],
         queue = queue,
     };
 }
 
-public flow pop_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError>] {
+public flow pop_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError>, Error<BudgetExceeded>] {
     let size = queue_size(queue);
     if size == 0 {
-        return PriorityPop {
+        return {
             found = false,
             item = sentinel_item(),
             queue = queue,
@@ -101,7 +101,8 @@ public flow pop_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError>
     var out: Array<PriorityItem> = [];
     var removed = false;
     var i = 0;
-    while i < size limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while i < size {
         let item = queue.items[i];
         if !removed
             && item.value == peeked.item.value
@@ -115,9 +116,9 @@ public flow pop_min(queue: PriorityItemQueue) -> PriorityPop ![Error<IndexError>
         i = i + 1;
     }
 
-    return PriorityPop {
+    return {
         found = true,
         item = peeked.item,
-        queue = PriorityItemQueue { items = out },
+        queue = { items = out },
     };
 }

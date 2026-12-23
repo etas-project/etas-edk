@@ -24,7 +24,7 @@ flow must_selector(result: Result<Selector, SelectorError>) -> Selector ![Error<
             return selector;
         }
         Err(error) => {
-            return perform Error<SelectorError>.raise(error);
+            return perform Error::raise<SelectorError>(error);
         }
     }
 }
@@ -35,7 +35,7 @@ flow must_url(result: Result<Url, BrowserError>) -> Url ![Error<BrowserError>] {
             return value;
         }
         Err(error) => {
-            return perform Error<BrowserError>.raise(error);
+            return perform Error::raise<BrowserError>(error);
         }
     }
 }
@@ -57,12 +57,12 @@ flow must_git_repo(result: Result<GitRepoRef, GitRefError>) -> GitRepoRef ![Erro
             return repo;
         }
         Err(error) => {
-            return perform Error<GitRefError>.raise(error);
+            return perform Error::raise<GitRefError>(error);
         }
     }
 }
 
-flow main(args: Array<string>) -> i32 ![EdkBrowser.create, EdkBrowserMock.session, EdkBrowser.navigate, EdkBrowser.click, EdkBrowser.read, EdkGit.read, EdkGit.write, Error<BrowserError>, Error<SelectorError>, Error<GitError>, Error<GitRefError>] {
+flow main(args: Array<string>) -> i32 ![EdkBrowser::create, EdkBrowserMock::session, EdkBrowser::navigate, EdkBrowser::click, EdkBrowser::read, EdkGit::read, EdkGit::write, Error<BrowserError>, Error<SelectorError>, Error<GitError>, Error<GitRefError>] {
     let url = must_url(https("example.com", "/docs"));
     let session = create_session(browser_profile("default"), url);
     let mock_handle = mock_session("fixture", url);
@@ -70,8 +70,8 @@ flow main(args: Array<string>) -> i32 ![EdkBrowser.create, EdkBrowserMock.sessio
     let parsed_selector = parse_selector("text=Save");
     let selector = must_selector(selector_result);
     let snapshot = snapshot_with_body(url, "Docs", "hello");
-    let page = open_page(session, url);
-    let clicked = click_selector(session, selector);
+    let page = open_page(url, session);
+    let clicked = click_selector(selector, session);
     let current = read_page(session);
 
     let repo = must_git_repo(git_repo("fixture", "."));

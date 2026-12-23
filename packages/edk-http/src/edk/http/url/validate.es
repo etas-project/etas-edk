@@ -1,27 +1,13 @@
 module edk.http.url.validate;
 
-import std.text.{contains, split, starts_with};
+import std.text.{contains, ends_with, split, starts_with};
 import edk.http.types.{Host, PathAndQuery, Port};
 import edk.http.url.normalize.{normalize_host, normalize_path, normalize_scheme};
-
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) {
-        last = part;
-    }
-    return last == "";
-}
 
 flow is_safe_host_label(label: string) -> bool ![] {
     return label != ""
         && !starts_with(label, "-")
-        && !ends_with_text(label, "-")
+        && !ends_with(label, "-")
         && !contains(label, "_");
 }
 
@@ -32,7 +18,7 @@ public flow is_supported_scheme(scheme: string) -> bool ![] {
 
 public flow is_valid_host(host: Host) -> bool ![] {
     let normalized = normalize_host(host);
-    if normalized == "" || starts_with(normalized, ".") || ends_with_text(normalized, ".") {
+    if normalized == "" || starts_with(normalized, ".") || ends_with(normalized, ".") {
         return false;
     }
     if contains(normalized, " ")

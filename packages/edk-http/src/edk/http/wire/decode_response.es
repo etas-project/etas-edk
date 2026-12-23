@@ -9,7 +9,7 @@ import edk.http.types.{DecodedResponse, HttpResponse, ResponseBody, ResponseHead
 
 flow raise_http_error(error: HttpError) -> never ![Error<HttpError>]
 {
-    return perform Error<HttpError>.raise(error);
+    return perform Error<HttpError>::raise(error);
 }
 
 flow response_body(media_type: string, body: string) -> ResponseBody ![] {

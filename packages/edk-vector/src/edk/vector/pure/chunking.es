@@ -45,8 +45,9 @@ public flow line_chunks(text: string) -> Array<TextChunk> ![] {
     let parts = lines(text);
     var chunks: Array<TextChunk> = [];
     var index = 0;
-    for part in parts limit Iterations(65536) {
-        chunks = chunks.push(TextChunk { index = index, text = part });
+    @limits([Iterations(65536)])
+    for part in parts {
+        chunks = chunks.push({ index = index, text = part });
         index = index + 1;
     }
     return chunks;
@@ -65,7 +66,8 @@ public flow line_chunks_with_policy(text: string, policy: ChunkingPolicy) -> Arr
     var has_buffer = false;
     var chunk_index = 0;
 
-    for part in parts limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for part in parts {
         if !has_buffer {
             buffer = [part];
             buffer_text = part;
@@ -76,7 +78,7 @@ public flow line_chunks_with_policy(text: string, policy: ChunkingPolicy) -> Arr
                 buffer = buffer.push(part);
                 buffer_text = join(buffer, "\n");
             } else {
-                chunks = chunks.push(TextChunk { index = chunk_index, text = buffer_text });
+                chunks = chunks.push({ index = chunk_index, text = buffer_text });
                 chunk_index = chunk_index + 1;
                 buffer = [part];
                 buffer_text = part;
@@ -86,7 +88,7 @@ public flow line_chunks_with_policy(text: string, policy: ChunkingPolicy) -> Arr
     }
 
     if has_buffer {
-        chunks = chunks.push(TextChunk { index = chunk_index, text = buffer_text });
+        chunks = chunks.push({ index = chunk_index, text = buffer_text });
     }
 
     return chunks;

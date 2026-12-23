@@ -5,12 +5,12 @@ import edk.workspace.effects.EdkWorkspace;
 import edk.workspace.errors.WorkspaceError;
 import edk.workspace.files.{atomic_options, create_or_replace, write_report_path};
 import edk.workspace.path.report_path;
-import edk.workspace.types.ReportPath;
+import edk.workspace.types.{ReportPath, ReportsRoot};
 
 flow checked_report_path(value: string) -> ReportPath ![Error<WorkspaceError>] {
     return match report_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error::raise<WorkspaceError>(error),
     };
 }
 
@@ -21,7 +21,7 @@ flow rejects_escape() -> bool ![] {
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkWorkspace.write, Error<WorkspaceError>] {
+flow main(args: Array<string>) -> i32 ![EdkWorkspace::write<ReportsRoot, ReportPath>, Error<WorkspaceError>] {
     if !rejects_escape() {
         return 1;
     }

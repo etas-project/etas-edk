@@ -25,7 +25,7 @@ flow path_value_is(result: Result<WorkspaceRootPath, WorkspaceError>, expected: 
 flow must_path(result: Result<WorkspaceRootPath, WorkspaceError>) -> WorkspaceRootPath ![Error<WorkspaceError>] {
     return match result {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error<WorkspaceError>::raise(error),
     };
 }
 
@@ -105,6 +105,8 @@ flow main(args: Array<string>) -> i32 ![Error<WorkspaceError>] {
     if matches_exact_or_all(wildcard, nested_source_file) { return 1; }
     if matches_exact_or_all(multi_wildcard_segment, must_path(workspace_path("src/abc.es"))) { return 1; }
     if matches_exact_or_all(multi_wildcard_segment, must_path(workspace_path("src/ac.es"))) { return 1; }
+    if matches_exact_or_all(glob("src/ab*bc"), must_path(workspace_path("src/abc"))) { return 1; }
+    if matches_exact_or_all(glob("src/**/nested/**"), source_file) { return 1; }
     if !matches_exact_or_all(glob("src/**"), nested_source_file) { return 1; }
     if !matches_exact_or_all(glob("*"), must_path(workspace_path("README.md"))) { return 1; }
     if matches_exact_or_all(glob("*"), source_file) { return 1; }

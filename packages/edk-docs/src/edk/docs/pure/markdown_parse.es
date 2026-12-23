@@ -40,7 +40,8 @@ public flow parse_single_line(line: string) -> MarkdownDocument ![] {
 
 public flow parse_lines(text: string) -> MarkdownDocument ![] {
     var blocks: Array<DocumentBlock> = [];
-    for line in split(text, "\n") limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for line in split(text, "\n") {
         if trim(line) != "" {
             blocks = blocks.push(parse_heading(line));
         }
@@ -50,14 +51,16 @@ public flow parse_lines(text: string) -> MarkdownDocument ![] {
 
 public flow count_markdown_blocks(doc: MarkdownDocument) -> i32 ![] {
     var count = 0;
-    for item in doc.ast.blocks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in doc.ast.blocks {
         count = count + 1;
     }
     return count;
 }
 
 public flow has_heading(doc: MarkdownDocument) -> bool ![] {
-    for item in doc.ast.blocks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in doc.ast.blocks {
         if item.kind == "heading" {
             return true;
         }

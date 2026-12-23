@@ -3,7 +3,7 @@ module std_requirements.http.negative.unhandled_action_no_handler.main;
 import std.codec.text.utf8_encode;
 import edk.http.policy.{HttpActionHeader, HttpActionRequest, EdkHttp};
 
-flow main(args: Array<string>) -> i32 ![EdkHttp.request]
+flow main(args: Array<string>) -> i32 ![EdkHttp::request]
 {
     let headers: Array<HttpActionHeader> = [];
     let req = HttpActionRequest {
@@ -24,6 +24,6 @@ flow main(args: Array<string>) -> i32 ![EdkHttp.request]
         redirect_follow = true,
         redirect_max_hops = 5,
     };
-    let response = perform EdkHttp.request(req);
+    let response = perform EdkHttp::request(req);
     return response.status;
 }

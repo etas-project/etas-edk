@@ -1,6 +1,6 @@
 # edk-algorithm
 
-Intended modules:
+Modules:
 
 - `edk.algorithm.graph`
 - `edk.algorithm.search`
@@ -17,6 +17,11 @@ Intended modules:
 - `edk.algorithm.pure.matrix`
 - `edk.algorithm.pure.string_match`
 - `edk.algorithm.testsupport.generators`
+
+Bounded loops use `@limits([Iterations(65536)])`. A `for` loop processes at
+most that many elements. A `while` loop that still needs another iteration
+raises `Error<BudgetExceeded>`. Callers of those algorithms must account for
+that error as well as any checked index errors.
 
 Current implementation status:
 

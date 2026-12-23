@@ -14,7 +14,7 @@ public flow exact(left: string, right: string) -> StringMatch ![] {
     if matched {
         score = 100;
     }
-    return StringMatch {
+    return {
         matched = matched,
         score = score,
         reason = "exact",
@@ -27,7 +27,7 @@ public flow contains_text(haystack: string, needle: string) -> StringMatch ![] {
     if matched {
         score = 60;
     }
-    return StringMatch {
+    return {
         matched = matched,
         score = score,
         reason = "contains",
@@ -40,7 +40,7 @@ public flow prefix(value: string, expected_prefix: string) -> StringMatch ![] {
     if matched {
         score = 80;
     }
-    return StringMatch {
+    return {
         matched = matched,
         score = score,
         reason = "prefix",
@@ -49,7 +49,8 @@ public flow prefix(value: string, expected_prefix: string) -> StringMatch ![] {
 
 public flow count_parts_after_split(value: string, separator: string) -> i32 ![] {
     var count = 0;
-    for part in split(value, separator) limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for part in split(value, separator) {
         if trim(part) != "" {
             count = count + 1;
         }

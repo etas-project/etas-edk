@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-std-requirements/std-req-http-unh
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 edk_http = { path = "../../../../packages/edk-http", import = "edk.http" }
 
 [[bin]]

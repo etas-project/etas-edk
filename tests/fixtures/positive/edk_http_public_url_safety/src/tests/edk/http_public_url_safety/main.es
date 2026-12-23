@@ -10,7 +10,7 @@ import edk.http.url.parse_public_url;
 flow checked_public_url(value: string) -> PublicHttpUrl ![Error<HttpError>] {
     return match parse_public_url(value) {
         Ok(url) => url,
-        Err(error) => perform Error<HttpError>.raise(error),
+        Err(error) => perform Error::raise<HttpError>(error),
     };
 }
 

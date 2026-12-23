@@ -13,14 +13,11 @@ import edk.http.url.scope.default_port;
 import edk.http.wire.decode_response.http_response_from_wire_bytes_checked;
 import edk.http.wire.lower_request.lower_wire_request;
 
-public alias HttpError = {
-    kind: string,
-    message: string,
-};
+public import edk.http.errors.HttpError;
 
 flow raise_http_error(error: HttpError) -> never ![Error<HttpError>]
 {
-    return perform Error<HttpError>.raise(error);
+    return perform Error<HttpError>::raise(error);
 }
 
 flow validate_request(method: HttpMethod, host: string, request: HttpRequest) -> unit ![Error<HttpError>]
@@ -80,7 +77,7 @@ flow stream_timeout(request: HttpRequest) -> Option<StreamTimeout> ![Error<HttpE
         Ok(value) => value,
         Err(_) => raise_http_error(network_transport_error("invalid stream timeout")),
     };
-    return Some(std.runtime.time.Duration.from_millis(millis));
+    return Some(std.runtime.time.Duration::from_millis(millis));
 }
 
 flow stream_limit(request: HttpRequest) -> StreamByteLimit ![] {
@@ -95,7 +92,7 @@ flow ignore_close_error(err: StreamError) -> unit ![]
 flow close_tls_best_effort(stream: TlsStream) -> unit ![]
 {
     close(stream) with {
-        Error<StreamError>.raise(err) => {
+        Error<StreamError>::raise(err) => {
             finish ignore_close_error(err);
         }
     };
@@ -105,7 +102,7 @@ flow close_tls_best_effort(stream: TlsStream) -> unit ![]
 flow close_tcp_best_effort(stream: TcpStream) -> unit ![]
 {
     close(stream) with {
-        Error<StreamError>.raise(err) => {
+        Error<StreamError>::raise(err) => {
             finish ignore_close_error(err);
         }
     };
@@ -126,20 +123,20 @@ flow stream_failure(error: StreamError, phase: string) -> HttpError ![] {
 flow exchange_tls(stream: TlsStream, encoded: bytes, request: HttpRequest) -> HttpResponse ![Error<HttpError>]
 {
     write_all(stream, encoded) with {
-        Error<StreamError>.raise(error) => {
+        Error<StreamError>::raise(error) => {
             close_tls_best_effort(stream);
             finish raise_http_error(stream_failure(error, "TLS request write"));
         }
     };
     flush(stream) with {
-        Error<StreamError>.raise(error) => {
+        Error<StreamError>::raise(error) => {
             close_tls_best_effort(stream);
             finish raise_http_error(stream_failure(error, "TLS request flush"));
         }
     };
     let limit = stream_limit(request);
     let raw = read_until_limit(stream, limit, stream_timeout(request)) with {
-        Error<StreamError>.raise(error) => {
+        Error<StreamError>::raise(error) => {
             close_tls_best_effort(stream);
             finish raise_http_error(stream_failure(error, "TLS response read"));
         }
@@ -154,20 +151,20 @@ flow exchange_tls(stream: TlsStream, encoded: bytes, request: HttpRequest) -> Ht
 flow exchange_tcp(stream: TcpStream, encoded: bytes, request: HttpRequest) -> HttpResponse ![Error<HttpError>]
 {
     write_all(stream, encoded) with {
-        Error<StreamError>.raise(error) => {
+        Error<StreamError>::raise(error) => {
             close_tcp_best_effort(stream);
             finish raise_http_error(stream_failure(error, "TCP request write"));
         }
     };
     flush(stream) with {
-        Error<StreamError>.raise(error) => {
+        Error<StreamError>::raise(error) => {
             close_tcp_best_effort(stream);
             finish raise_http_error(stream_failure(error, "TCP request flush"));
         }
     };
     let limit = stream_limit(request);
     let raw = read_until_limit(stream, limit, stream_timeout(request)) with {
-        Error<StreamError>.raise(error) => {
+        Error<StreamError>::raise(error) => {
             close_tcp_best_effort(stream);
             finish raise_http_error(stream_failure(error, "TCP response read"));
         }
@@ -181,7 +178,7 @@ flow exchange_tcp(stream: TcpStream, encoded: bytes, request: HttpRequest) -> Ht
 
 flow execute_transport(encoded: bytes, request: HttpRequest) -> HttpResponse ![Error<HttpError>]
 {
-    let host = match std.net.tcp.Host.parse(request.url.host) {
+    let host = match std.net.tcp.Host::parse(request.url.host) {
         Ok(value) => value,
         Err(err) => raise_http_error(network_transport_error(err.message)),
     };
@@ -189,19 +186,19 @@ flow execute_transport(encoded: bytes, request: HttpRequest) -> HttpResponse ![E
         Ok(value) => value,
         Err(_) => raise_http_error(network_transport_error("invalid TCP port")),
     };
-    let port = match std.net.tcp.Port.new(port_number) {
+    let port = match std.net.tcp.Port::new(port_number) {
         Ok(value) => value,
         Err(err) => raise_http_error(network_transport_error(err.message)),
     };
     let tcp = tcp_connect(host, port) with {
-        Error<NetworkError>.raise(err) => {
+        Error<NetworkError>::raise(err) => {
             finish raise_http_error(network_transport_error("TCP connect failed"));
         }
     };
 
     if request.url.scheme == "https" {
         let tls = tls_connect(tcp, host) with {
-            Error<StdTlsError>.raise(err) => {
+            Error<StdTlsError>::raise(err) => {
                 close_tcp_best_effort(tcp);
                 finish raise_http_error(tls_transport_error("TLS handshake failed"));
             }

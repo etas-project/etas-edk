@@ -1,0 +1,20 @@
+version = 1
+manifest_fingerprint = "etas-lock-input:v1|package=edk-eval-pure-surface|version=0.1.0|edition=2026|dependency:edk_eval:import=edk.eval,path=../../../../packages/edk-eval|dependency:std:version=0.16"
+
+[[package]]
+name = "edk-eval"
+version = "0.2.0"
+source = "vendor+.etas/vendor/edk/eval"
+checksum = "blake3:c0f7c24e699405c84460b68cd818f608281f590ce26f4543146fc9e9222da680"
+dependencies = ["std|std|0.16.0"]
+import_root = "edk.eval"
+metadata_fingerprint = "blake3:7e9cdc499bdf9a2e9fc344d35735f43e7a955d3fe8ac1f3f39382dc04aa4f364"
+
+[[package]]
+name = "std"
+version = "0.16.0"
+source = "builtin"
+checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+dependencies = []
+import_root = "std"
+metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"

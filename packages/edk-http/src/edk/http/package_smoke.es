@@ -64,7 +64,7 @@ flow must_headers(result: Result<Headers, HttpError>) -> Headers ![Error<HttpErr
             return headers;
         }
         Err(error) => {
-            return perform Error<HttpError>.raise(error);
+            return perform Error<HttpError>::raise(error);
         }
     }
 }
@@ -82,7 +82,7 @@ flow must_request(result: Result<HttpRequest, HttpError>) -> HttpRequest ![Error
             return request;
         }
         Err(error) => {
-            return perform Error<HttpError>.raise(error);
+            return perform Error<HttpError>::raise(error);
         }
     }
 }
@@ -93,7 +93,7 @@ flow must_url(result: Result<PublicHttpUrl, HttpError>) -> PublicHttpUrl ![Error
             return url;
         }
         Err(error) => {
-            return perform Error<HttpError>.raise(error);
+            return perform Error<HttpError>::raise(error);
         }
     }
 }
@@ -236,7 +236,7 @@ flow check_preflight_local_and_body(request: HttpRequest) -> i32 ![] {
         retry = request.retry,
         redirect = request.redirect,
     };
-    let bad_body_limit = {
+    let bad_body_limit: HttpRequest = {
         method = request.method,
         url = request.url,
         headers = request.headers,
@@ -246,7 +246,7 @@ flow check_preflight_local_and_body(request: HttpRequest) -> i32 ![] {
         retry = request.retry,
         redirect = request.redirect,
     };
-    let body_too_large = {
+    let body_too_large: HttpRequest = {
         method = request.method,
         url = request.url,
         headers = request.headers,
@@ -342,7 +342,7 @@ flow check_connection_header_contract(args: Array<string>) -> i32 ![Error<HttpEr
     let attempted = with_checked_header(base, "Connection", "keep-alive");
     let wire = lower_wire_request({
         method = get_method(),
-        url = target,
+        url = base.url,
         headers = {
             entries = [
                 trusted_header("Connection", "keep-alive"),
@@ -385,7 +385,7 @@ flow check_public_invalid_url_string_error_contract(args: Array<string>) -> i32 
 
 flow check_public_body_limit_error_contract(args: Array<string>) -> i32 ![Error<HttpError>] {
     let base = default_request(post_method(), must_url(https("example.com", "/v1/items")));
-    let request = {
+    let request: HttpRequest = {
         method = base.method,
         url = base.url,
         headers = base.headers,
@@ -402,7 +402,7 @@ flow loopback_request(port: string, path: string) -> HttpRequest ![Error<HttpErr
     let parsed_port = match parse_i32(port) {
         Ok(value) => value,
         Err(_) => {
-            return perform Error<HttpError>.raise({ kind = "invalid_url", message = "invalid loopback port" });
+            return perform Error<HttpError>::raise({ kind = "invalid_url", message = "invalid loopback port" });
         }
     };
     return raw_default_request(
@@ -440,7 +440,7 @@ flow loopback_get_error_kind(request: HttpRequest) -> string ![] {
         let response = execute_request(request.method, request.url.host, request);
         "unexpected"
     } with {
-        Error<HttpError>.raise(err) => {
+        Error<HttpError>::raise(err) => {
             finish err.kind;
         }
     };
@@ -459,7 +459,7 @@ flow check_loopback_runtime_contract(args: Array<string>) -> i32 ![Error<IndexEr
         if marker.value != "yes" { failed = 1; }
         failed
     } with {
-        Error<HttpError>.raise(err) => {
+        Error<HttpError>::raise(err) => {
             finish 1;
         }
     };
@@ -473,7 +473,7 @@ flow check_loopback_runtime_contract(args: Array<string>) -> i32 ![Error<IndexEr
         if echoed.body.text != "POST:payload" { failed = 1; }
         failed
     } with {
-        Error<HttpError>.raise(err) => {
+        Error<HttpError>::raise(err) => {
             finish 1;
         }
     };
@@ -502,7 +502,7 @@ flow request_with_body(method: HttpMethod, target: PublicHttpUrl, body: RequestB
     let base = default_request(method, target);
     return {
         method = method,
-        url = target,
+        url = base.url,
         headers = base.headers,
         body = body,
         timeout = base.timeout,
@@ -560,7 +560,7 @@ flow check_phase1_forged_length_target(args: Array<string>) -> i32 ![Error<HttpE
         text = "hello",
         length_bytes = 0,
     });
-    let limited = {
+    let limited: HttpRequest = {
         method = base.method,
         url = base.url,
         headers = base.headers,
@@ -641,7 +641,7 @@ flow check_phase1_response_compatibility_target(args: Array<string>) -> i32 ![] 
         head = HttpWireResponseHead { version = "HTTP/1.1", status = 200, reason = "OK", headers = mixed_case_headers },
         body = utf8_encode("raw body"),
     });
-    let supplied = {
+    let supplied: HttpActionResponse = {
         status = 206,
         headers = [],
         body_media_type = "text/plain",
@@ -722,7 +722,7 @@ flow check_loopback_binary_response_target(args: Array<string>) -> i32 ![Error<I
         }
         return 0;
     } with {
-        Error<HttpError>.raise(err) => {
+        Error<HttpError>::raise(err) => {
             finish 1;
         }
     };
@@ -884,7 +884,7 @@ flow check_request_options_and_body_smoke() -> i32 ![Error<HttpError>] {
     let config = default_config();
     let options = default_options();
     let client = new(config);
-    let custom_config = {
+    let custom_config: HttpClientConfig = {
         timeout = { millis = 1234 },
         body_limit = { max_bytes = 4096 },
         retry = { max_attempts = 3, backoff_millis = 250 },
@@ -945,8 +945,8 @@ flow check_request_options_and_body_smoke() -> i32 ![Error<HttpError>] {
         redirect = req.redirect,
     };
     let managed_wire = lower_wire_request(manual_managed_header_req);
-    let text_body_limit_exact = { max_bytes = 5 };
-    let text_body_limit_short = { max_bytes = 4 };
+    let text_body_limit_exact: BodyLimit = { max_bytes = 5 };
+    let text_body_limit_short: BodyLimit = { max_bytes = 4 };
     let bytes_body = bytes("application/octet-stream", utf8_encode("hello"));
     let bytes_response = response_bytes("application/octet-stream", utf8_encode("hello"));
     let text_response_body = body_response_text("text/plain", "hello");

@@ -31,7 +31,6 @@ Non-goals:
 - no default eval-store handler;
 - no hidden filesystem reads or writes;
 - no fake evaluation runner;
-- no `run_eval_case` tool call, because it exposes `EdkEval.read` and
-  `EdkWorkspace.read`;
-- no suite-scoped `EdkEval.read` or `EdkEval.write` replay until
+- no `run_eval_case` tool call, because it exposes `EdkEval::read`;
+- no suite-scoped `EdkEval::read` or `EdkEval::write` replay until
   package-defined action scope metadata exists.

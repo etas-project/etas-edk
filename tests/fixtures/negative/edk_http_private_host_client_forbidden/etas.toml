@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-http-private-host-cl
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "edk-http-private-host-client-forbidden"

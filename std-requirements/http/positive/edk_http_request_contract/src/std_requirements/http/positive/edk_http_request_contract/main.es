@@ -10,7 +10,7 @@ import edk.http.url.https;
 flow checked_url(result: Result<PublicHttpUrl, HttpError>) -> PublicHttpUrl ![Error<HttpError>] {
     return match result {
         Ok(url) => url,
-        Err(error) => perform Error<HttpError>.raise(error),
+        Err(error) => perform Error::raise<HttpError>(error),
     };
 }
 

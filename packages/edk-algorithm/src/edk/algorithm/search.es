@@ -9,27 +9,29 @@ flow valid_node(nodes: i32, node: i32) -> bool ![] {
 
 public flow linear_search_i32(values: Array<i32>, target: i32) -> SearchResult ![] {
     var index = 0;
-    for value in values limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for value in values {
         if value == target {
-            return SearchResult { found = true, node = index, steps = index + 1, status = "ok" };
+            return { found = true, node = index, steps = index + 1, status = "ok" };
         }
         index = index + 1;
     }
-    return SearchResult { found = false, node = -1, steps = index, status = "no_match" };
+    return { found = false, node = -1, steps = index, status = "no_match" };
 }
 
 public flow breadth_first_distance(graph: DirectedGraph, start: i32, goal: i32, max_steps: i32) -> SearchResult
-    ![Error<IndexError>]
+    ![Error<IndexError>, Error<BudgetExceeded>]
 {
     if max_steps < 0 {
-        return SearchResult { found = false, node = -1, steps = 0, status = "invalid_limit" };
+        return { found = false, node = -1, steps = 0, status = "invalid_limit" };
     }
     if !valid_node(graph.nodes, start) || !valid_node(graph.nodes, goal) {
-        return SearchResult { found = false, node = -1, steps = 0, status = "invalid_graph" };
+        return { found = false, node = -1, steps = 0, status = "invalid_graph" };
     }
-    for edge in graph.edges limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for edge in graph.edges {
         if !valid_node(graph.nodes, edge.from) || !valid_node(graph.nodes, edge.to) {
-            return SearchResult { found = false, node = -1, steps = 0, status = "invalid_graph" };
+            return { found = false, node = -1, steps = 0, status = "invalid_graph" };
         }
     }
 
@@ -39,20 +41,22 @@ public flow breadth_first_distance(graph: DirectedGraph, start: i32, goal: i32, 
     var head = 0;
     var steps = 0;
 
-    while head < count_i32(queue) limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while head < count_i32(queue) {
         let current = queue[head];
         head = head + 1;
 
         if current == goal {
-            return SearchResult { found = true, node = current, steps = distance[current], status = "ok" };
+            return { found = true, node = current, steps = distance[current], status = "ok" };
         }
 
         if steps >= max_steps {
-            return SearchResult { found = false, node = -1, steps = steps, status = "limit_exceeded" };
+            return { found = false, node = -1, steps = steps, status = "limit_exceeded" };
         }
 
         steps = steps + 1;
-        for edge in graph.edges limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        for edge in graph.edges {
             if edge.from == current && distance[edge.to] == -1 {
                 distance[edge.to] = distance[current] + 1;
                 if !contains_i32(queue, edge.to) {
@@ -62,5 +66,5 @@ public flow breadth_first_distance(graph: DirectedGraph, start: i32, goal: i32, 
         }
     }
 
-    return SearchResult { found = false, node = -1, steps = steps, status = "no_path" };
+    return { found = false, node = -1, steps = steps, status = "no_path" };
 }

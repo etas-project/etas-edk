@@ -39,11 +39,11 @@ for i,raw in enumerate(numbers):
         expected=sign+str(n)+"@"+str(power)
     calls.append(f'if key({json.dumps(raw)}) != {json.dumps(expected)} {{ println("KEY FAIL {i}"); }}')
 put("src/review/main.es",'module review.main;\nimport edk.json.compare.equivalent;\nimport edk.json.binary64.key;\nimport std.io.println;\nflow main(args:Array<string>)->i32 ![Error<IndexError>,Error<IOError>] {\n'+"\n".join(calls)+'\nreturn 0;\n}\n')
-put("etas.toml",'[package]\nname="compare-review"\nversion="0.1.0"\nedition="2026"\n[source]\nroot="src"\n[dependencies]\nstd={version="0.6"}\n[[bin]]\nname="review"\nmodule="review.main"\nflow="main"\n')
+put("etas.toml",'[package]\nname="compare-review"\nversion="0.1.0"\nedition="2026"\n[source]\nroot="src"\n[dependencies]\nstd={version="0.16"}\n[[bin]]\nname="review"\nmodule="review.main"\nflow="main"\n')
 etas=os.environ.get("ETAS","etas")
 env={k:v for k,v in os.environ.items() if not k.startswith("ETAS_HOST_MODEL")}
 env["ETAS_HOST_MEMORY"]="memory"
-for args in (["pkg","lock",str(probe)],["run","--cache","off","--allow-effects","--format","text",str(probe)]):
+for args in (["pkg","lock",str(probe)],["run","--quiet","--cache","off","--allow-effects","--format","text",str(probe)]):
     p=subprocess.run([etas,*args],text=True,capture_output=True,cwd=probe,env=env,timeout=300)
     if p.returncode or "FAIL" in p.stdout:raise AssertionError(p.stdout+"\n"+p.stderr)
 put("acceptance.json",json.dumps({"passed":True,"cases":cases,"binary64_cases":numbers},ensure_ascii=False,indent=2))

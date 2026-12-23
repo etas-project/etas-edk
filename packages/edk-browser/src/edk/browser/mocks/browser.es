@@ -27,15 +27,15 @@ flow is_safe_mock_session_id(id: string) -> bool ![] {
         && !contains(session_id, "\r");
 }
 
-public flow mock_session(id: string, origin: Url) -> MockBrowserSessionRef ![EdkBrowserMock.session, Error<BrowserError>] {
+public flow mock_session(id: string, origin: Url) -> MockBrowserSessionRef ![EdkBrowserMock::session, Error<BrowserError>] {
     let session_id = trim(id);
     if !is_safe_mock_session_id(session_id) {
-        return perform Error<BrowserError>.raise(browser_error("invalid_mock_session", "mock session id is invalid"));
+        return perform Error<BrowserError>::raise(browser_error("invalid_mock_session", "mock session id is invalid"));
     }
     if !is_valid_url(origin) {
-        return perform Error<BrowserError>.raise(browser_error("invalid_mock_origin", "mock session origin is invalid"));
+        return perform Error<BrowserError>::raise(browser_error("invalid_mock_origin", "mock session origin is invalid"));
     }
-    return perform EdkBrowserMock.session(session_id, origin);
+    return perform EdkBrowserMock::session(session_id, origin);
 }
 
 public flow snapshot(url: Url, title: string, text: string) -> PageSnapshot ![] {

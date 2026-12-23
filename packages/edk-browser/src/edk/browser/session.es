@@ -1,6 +1,6 @@
 module edk.browser.session;
 
-import std.text.{contains, lowercase, split, starts_with, trim};
+import std.text.{contains, ends_with, lowercase, split, split_once, starts_with, trim};
 import edk.browser.effects.EdkBrowser;
 import edk.browser.errors.BrowserError;
 import edk.browser.page.is_valid_url;
@@ -19,22 +19,22 @@ flow browser_error(kind: string, message: string) -> BrowserError ![] {
 
 flow check_session_target(profile: BrowserProfileRef, origin: Url) -> unit ![Error<BrowserError>] {
     if !is_valid_browser_profile(profile) {
-        return perform Error<BrowserError>.raise(browser_error("invalid_profile", "browser profile is invalid"));
+        return perform Error<BrowserError>::raise(browser_error("invalid_profile", "browser profile is invalid"));
     }
     if !is_valid_url(origin) {
-        return perform Error<BrowserError>.raise(browser_error("invalid_origin", "browser origin is invalid"));
+        return perform Error<BrowserError>::raise(browser_error("invalid_origin", "browser origin is invalid"));
     }
     return;
 }
 
-public flow create_session(profile: BrowserProfileRef, origin: Url) -> BrowserSessionRef ![EdkBrowser.create, Error<BrowserError>] {
+public flow create_session(profile: BrowserProfileRef, origin: Url) -> BrowserSessionRef ![EdkBrowser::create, Error<BrowserError>] {
     check_session_target(profile, origin);
-    return perform EdkBrowser.create(profile, origin);
+    return perform EdkBrowser::create(profile, origin);
 }
 
-public flow attach_session(profile: BrowserProfileRef, origin: Url) -> BrowserSessionRef ![EdkBrowser.attach, Error<BrowserError>] {
+public flow attach_session(profile: BrowserProfileRef, origin: Url) -> BrowserSessionRef ![EdkBrowser::attach, Error<BrowserError>] {
     check_session_target(profile, origin);
-    return perform EdkBrowser.attach(profile, origin);
+    return perform EdkBrowser::attach(profile, origin);
 }
 
 public flow default_navigation_options() -> NavigationOptions ![] {
@@ -51,53 +51,15 @@ public flow navigation_options(timeout_millis: i32, wait_until: string) -> Navig
     };
 }
 
-flow count_origin_parts(origin: string) -> i32 ![] {
-    var total = 0;
-    for part in split(origin, "://") limit Iterations(8) {
-        total = total + 1;
-    }
-    return total;
-}
-
-flow origin_part(origin: string, desired_index: i32) -> string ![] {
-    var index = 0;
-    var value = "";
-    for part in split(origin, "://") limit Iterations(8) {
-        if index == desired_index {
-            value = part;
-        }
-        index = index + 1;
-    }
-    return value;
-}
-
-flow is_supported_origin_scheme(scheme: string) -> bool ![] {
-    return scheme == "http" || scheme == "https";
-}
-
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) limit Iterations(65536) {
-        last = part;
-    }
-    return last == "";
-}
-
 flow is_safe_origin_label(label: string) -> bool ![] {
     return label != ""
         && !starts_with(label, "-")
-        && !ends_with_text(label, "-")
+        && !ends_with(label, "-")
         && !contains(label, "_");
 }
 
 flow is_safe_origin_host(host: string) -> bool ![] {
-    if host == "" || starts_with(host, ".") || ends_with_text(host, ".") {
+    if host == "" || starts_with(host, ".") || ends_with(host, ".") {
         return false;
     }
     if contains(host, " ")
@@ -114,7 +76,8 @@ flow is_safe_origin_host(host: string) -> bool ![] {
     {
         return false;
     }
-    for label in split(host, ".") limit Iterations(128) {
+    @limits([Iterations(128)])
+    for label in split(host, ".") {
         if !is_safe_origin_label(label) {
             return false;
         }
@@ -124,9 +87,10 @@ flow is_safe_origin_host(host: string) -> bool ![] {
 
 public flow is_valid_origin(origin: string) -> bool ![] {
     let normalized = lowercase(trim(origin));
-    return count_origin_parts(normalized) == 2
-        && is_supported_origin_scheme(origin_part(normalized, 0))
-        && is_safe_origin_host(origin_part(normalized, 1));
+    return match split_once(normalized, "://") {
+        Some((scheme, host)) => (scheme == "http" || scheme == "https") && is_safe_origin_host(host),
+        None => false,
+    };
 }
 
 public flow is_valid_browser_profile(profile: BrowserProfileRef) -> bool ![] {

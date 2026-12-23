@@ -2,13 +2,13 @@ module edk.web.mocks.search_index;
 
 import std.text.{contains, lowercase};
 import std.security.trust.Untrusted;
-import edk.http.types.Url;
 import edk.web.search.is_valid_search_query;
-import edk.web.types.{CrawlResult, SearchQuery, SearchResult, WebPage};
+import edk.web.types.{CrawlResult, SearchQuery, SearchResult, Url, WebPage};
 
 public flow count_results(results: Array<SearchResult>) -> i32 ![] {
     var total = 0;
-    for result in results limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for result in results {
         total = total + 1;
     }
     return total;
@@ -16,7 +16,8 @@ public flow count_results(results: Array<SearchResult>) -> i32 ![] {
 
 public flow count_untrusted_results(results: Array<Untrusted<SearchResult>>) -> i32 ![] {
     var total = 0;
-    for result in results limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for result in results {
         total = total + 1;
     }
     return total;
@@ -30,7 +31,8 @@ public flow filter_results(query: SearchQuery, results: Array<SearchResult>) -> 
 
     var matched = 0;
     let query_text = lowercase(query.text);
-    for result in results limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for result in results {
         if matched < query.limit {
             let title = lowercase(result.title);
             let snippet = lowercase(result.snippet.text);
@@ -42,7 +44,7 @@ public flow filter_results(query: SearchQuery, results: Array<SearchResult>) -> 
                 result_matches = true;
             }
             if result_matches {
-                matches = matches.push(Untrusted(result));
+                matches = matches.push(Untrusted { value = result });
                 matched = matched + 1;
             }
         }
@@ -52,7 +54,7 @@ public flow filter_results(query: SearchQuery, results: Array<SearchResult>) -> 
 
 public flow page(url: Url, status: i32, media_type: string, title: string, body: string) -> WebPage ![] {
     let links: Array<Url> = [];
-    return WebPage {
+    return {
         url = url,
         status = status,
         media_type = media_type,
@@ -63,12 +65,13 @@ public flow page(url: Url, status: i32, media_type: string, title: string, body:
 }
 
 public flow untrusted_page(url: Url, status: i32, media_type: string, title: string, body: string) -> Untrusted<WebPage> ![] {
-    return Untrusted(page(url, status, media_type, title, body));
+    return Untrusted { value = page(url, status, media_type, title, body) };
 }
 
 public flow count_untrusted_pages(pages: Array<Untrusted<WebPage>>) -> i32 ![] {
     var total = 0;
-    for page in pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in pages {
         total = total + 1;
     }
     return total;

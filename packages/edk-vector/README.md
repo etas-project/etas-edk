@@ -13,18 +13,15 @@ Initial source modules:
 - `edk.vector.pure.filter_match`
 - `edk.vector.mocks.store`
 - `edk.vector.tools.retrieve`
-- `edk.vector.policies.vector_policies`
 
 `embed`, `search`, `upsert`, and `retrieve` expose package-owned actions:
-`EdkEmbedding.embed`, `EdkVector.search`, and `EdkVector.write`. No default
+`EdkEmbedding::embed`, `EdkVector::search`, and `EdkVector::write`. No default
 embedding provider, vector store, or HTTP-backed handler is published yet.
 
-The package must not use removed std actions such as `Agentic.embed`; embedding
-is explicitly owned by `EdkEmbedding`.
-
-Provider-specific flows that would depend on `edk-http` are pending until
-cross-EDK path dependency materialization and the required provider substrate are
-available.
+The package depends only on `std`. Optional provider integrations can
+handle these actions with their own transport. The bounded mock helper
+`fixture_embedding` propagates `Error<BudgetExceeded>` when a requested
+dimension exceeds the loop budget of 65,536 iterations.
 
 `edk.vector.package_smoke` covers deterministic similarity with dot product,
 L1 distance, and squared L2 distance, chunking policy validation, line chunking,

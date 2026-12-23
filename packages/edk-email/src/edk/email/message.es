@@ -3,7 +3,7 @@ module edk.email.message;
 import std.text.{contains, lowercase, trim};
 import edk.email.errors.EmailError;
 import edk.email.pure.rfc5322.{has_required_headers, has_safe_headers, is_safe_header_name, is_safe_header_value};
-import edk.email.types.{DeliverableAddress, EmailAddress, EmailAttachment, EmailDraft, EmailHeader, EmailHeaderName, EmailHeaderSpec, EmailHeaderValue, EmailQuery, UserEmailHeader, UserSettableEmailHeader};
+import edk.email.types.{DeliverableAddress, EmailAttachment, EmailDraft, EmailHeader, EmailHeaderName, EmailHeaderSpec, EmailHeaderValue, EmailQuery, UserEmailHeader, UserSettableEmailHeader};
 
 flow email_error(code: string, message: string) -> EmailError ![] {
     return EmailError {
@@ -12,20 +12,12 @@ flow email_error(code: string, message: string) -> EmailError ![] {
     };
 }
 
-flow raw_header_name(name: EmailHeaderName) -> string ![] {
+public flow email_header_name_value(name: EmailHeaderName) -> string ![] {
     return name.value;
 }
 
-flow raw_header_value(value: EmailHeaderValue) -> string ![] {
-    return value.value;
-}
-
-public flow email_header_name_value(name: EmailHeaderName) -> string ![] {
-    return raw_header_name(name);
-}
-
 public flow email_header_value_text(value: EmailHeaderValue) -> string ![] {
-    return raw_header_value(value);
+    return value.value;
 }
 
 public flow is_managed_header_name(name: string) -> bool ![] {
@@ -63,13 +55,6 @@ public flow header_value(value: string) -> Result<EmailHeaderValue, EmailError> 
     });
 }
 
-flow raw_header_spec<N ~ UserSettableEmailHeader>(name: N, value: EmailHeaderValue) -> EmailHeaderSpec<N> ![] {
-    return EmailHeaderSpec<N> {
-        name = name,
-        value = value,
-    };
-}
-
 public flow header<N ~ UserSettableEmailHeader>(name: N, value: EmailHeaderValue) -> EmailHeader<N> ![] {
     return EmailHeader<N> {
         name = name,
@@ -78,7 +63,7 @@ public flow header<N ~ UserSettableEmailHeader>(name: N, value: EmailHeaderValue
 }
 
 public flow header_spec<N ~ UserSettableEmailHeader>(item: EmailHeader<N>) -> EmailHeaderSpec<N> ![] {
-    return EmailHeaderSpec<N> {
+    return {
         name = item.name,
         value = item.value,
     };
@@ -113,7 +98,7 @@ public flow draft<A ~ DeliverableAddress>(to: Array<A>, subject: string, body: s
     let cc: Array<A> = [];
     let bcc: Array<A> = [];
     let attachments: Array<EmailAttachment> = [];
-    return EmailDraft<A> {
+    return {
         to = to,
         cc = cc,
         bcc = bcc,
@@ -132,7 +117,7 @@ public flow draft_to_one<A ~ DeliverableAddress>(to: A, subject: string, body: s
 }
 
 public flow with_cc<A ~ DeliverableAddress>(draft: EmailDraft<A>, cc: Array<A>) -> EmailDraft<A> ![] {
-    return EmailDraft<A> {
+    return {
         to = draft.to,
         cc = cc,
         bcc = draft.bcc,
@@ -146,7 +131,7 @@ public flow with_cc<A ~ DeliverableAddress>(draft: EmailDraft<A>, cc: Array<A>) 
 }
 
 public flow with_bcc<A ~ DeliverableAddress>(draft: EmailDraft<A>, bcc: Array<A>) -> EmailDraft<A> ![] {
-    return EmailDraft<A> {
+    return {
         to = draft.to,
         cc = draft.cc,
         bcc = bcc,
@@ -160,7 +145,7 @@ public flow with_bcc<A ~ DeliverableAddress>(draft: EmailDraft<A>, bcc: Array<A>
 }
 
 public flow with_header<A ~ DeliverableAddress>(draft: EmailDraft<A>, item: UserEmailHeader) -> EmailDraft<A> ![] {
-    return EmailDraft<A> {
+    return {
         to = draft.to,
         cc = draft.cc,
         bcc = draft.bcc,
@@ -174,7 +159,7 @@ public flow with_header<A ~ DeliverableAddress>(draft: EmailDraft<A>, item: User
 }
 
 public flow with_idempotency_key<A ~ DeliverableAddress>(draft: EmailDraft<A>, key: string) -> EmailDraft<A> ![] {
-    return EmailDraft<A> {
+    return {
         to = draft.to,
         cc = draft.cc,
         bcc = draft.bcc,
@@ -188,7 +173,7 @@ public flow with_idempotency_key<A ~ DeliverableAddress>(draft: EmailDraft<A>, k
 }
 
 public flow with_html_body<A ~ DeliverableAddress>(draft: EmailDraft<A>, html: string) -> EmailDraft<A> ![] {
-    return EmailDraft<A> {
+    return {
         to = draft.to,
         cc = draft.cc,
         bcc = draft.bcc,
@@ -202,7 +187,7 @@ public flow with_html_body<A ~ DeliverableAddress>(draft: EmailDraft<A>, html: s
 }
 
 public flow mailbox_query(mailbox: string, search: string, limit: i32) -> EmailQuery ![] {
-    return EmailQuery {
+    return {
         mailbox = trim(mailbox),
         search = trim(search),
         limit = limit,
@@ -211,7 +196,7 @@ public flow mailbox_query(mailbox: string, search: string, limit: i32) -> EmailQ
 }
 
 public flow with_cursor(query: EmailQuery, cursor: string) -> EmailQuery ![] {
-    return EmailQuery {
+    return {
         mailbox = query.mailbox,
         search = query.search,
         limit = query.limit,

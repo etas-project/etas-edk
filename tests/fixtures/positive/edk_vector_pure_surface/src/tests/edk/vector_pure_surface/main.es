@@ -10,7 +10,8 @@ import edk.vector.types.{Embedding, TextChunk};
 
 flow count_chunks(chunks: Array<TextChunk>) -> i32 ![] {
     var total = 0;
-    for chunk in chunks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for chunk in chunks {
         total = total + 1;
     }
     return total;

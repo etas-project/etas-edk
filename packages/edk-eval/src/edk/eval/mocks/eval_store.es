@@ -6,7 +6,7 @@ import edk.eval.types.{EvalCase, EvalFixture, EvalResult, EvalSuiteRef, EvalWrit
 
 public flow empty_fixture() -> EvalFixture ![] {
     let cases: Array<EvalCase> = [];
-    return EvalFixture {
+    return {
         suite = eval_suite("empty", "tests"),
         cases = cases,
         trace = empty_trace(),
@@ -14,7 +14,7 @@ public flow empty_fixture() -> EvalFixture ![] {
 }
 
 public flow fixture(suite: EvalSuiteRef, cases: Array<EvalCase>) -> EvalFixture ![] {
-    return EvalFixture {
+    return {
         suite = suite,
         cases = cases,
         trace = empty_trace(),
@@ -23,16 +23,17 @@ public flow fixture(suite: EvalSuiteRef, cases: Array<EvalCase>) -> EvalFixture 
 
 public flow sample_fixture() -> EvalFixture ![] {
     let cases: Array<EvalCase> = [eval_case("case-1", "input", "ok")];
-    return EvalFixture {
+    return {
         suite = eval_suite("sample", "tests/eval"),
         cases = cases,
-        trace = trace([trace_expectation("EdkHttp.request", 1)]),
+        trace = trace([trace_expectation("EdkHttp::request", 1)]),
     };
 }
 
 public flow count_cases(fixture: EvalFixture) -> i32 ![] {
     var count = 0;
-    for item in fixture.cases limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in fixture.cases {
         count = count + 1;
     }
     return count;
@@ -43,7 +44,7 @@ public flow sample_result() -> EvalResult ![] {
 }
 
 public flow write_receipt(suite: EvalSuiteRef, result_count: i32, path: string) -> EvalWriteReceipt ![] {
-    return EvalWriteReceipt {
+    return {
         suite = suite,
         result_count = result_count,
         path = path,

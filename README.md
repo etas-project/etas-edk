@@ -11,7 +11,11 @@ Packages use ordinary Etas code and public standard-library facilities. They
 follow the same type, effect, and host-permission rules as application code;
 installing a package does not grant it access to external services.
 
-Experimental. See [verification status](tests/package-status.md).
+The 14 packages target Etas 0.38.1 with std 0.16.0. With an ABC-enabled SDK,
+run `python3 tests/compile_packages.py` to check all workspace members and
+compile their default entries for Agent Runtime from a clean copy.
+See [verification status](tests/package-status.md) for package builds and
+known limitations when importing packages as dependencies.
 
 ## Quickstart
 

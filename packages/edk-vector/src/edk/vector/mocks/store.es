@@ -1,13 +1,15 @@
 module edk.vector.mocks.store;
 
+import std.runtime.error.BudgetExceeded;
 import edk.vector.embed.embedding;
 import edk.vector.store.vector_record;
 import edk.vector.types.{Embedding, VectorRecord, VectorSearchHit, VectorSearchResult, VectorStoreRef, VectorWriteReceipt};
 
-public flow fixture_embedding(value: i32, dimensions: i32) -> Embedding ![] {
+public flow fixture_embedding(value: i32, dimensions: i32) -> Embedding ![Error<BudgetExceeded>] {
     var values: Array<i32> = [];
     var index = 0;
-    while index < dimensions limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while index < dimensions {
         values = values.push(value);
         index = index + 1;
     }
@@ -15,7 +17,7 @@ public flow fixture_embedding(value: i32, dimensions: i32) -> Embedding ![] {
 }
 
 public flow fixture_record(id: string, text: string) -> VectorRecord ![] {
-    return vector_record(id, text, fixture_embedding(1, 3));
+    return vector_record(id, text, embedding([1, 1, 1]));
 }
 
 public flow empty_search_result() -> VectorSearchResult ![] {
@@ -28,14 +30,15 @@ public flow empty_search_result() -> VectorSearchResult ![] {
 
 flow count_hits(hits: Array<VectorSearchHit>) -> i32 ![] {
     var total = 0;
-    for hit in hits limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for hit in hits {
         total = total + 1;
     }
     return total;
 }
 
 public flow search_hit(record: VectorRecord, score: i32) -> VectorSearchHit ![] {
-    return VectorSearchHit {
+    return {
         record = record,
         score = score,
     };

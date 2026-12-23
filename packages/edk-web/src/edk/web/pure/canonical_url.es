@@ -1,40 +1,31 @@
 module edk.web.pure.canonical_url;
 
-import std.text.split;
-import edk.http.types.Url;
+import std.text.{lowercase, split_once, starts_with, trim};
+import edk.web.types.Url;
 
 flow strip_fragment(path_and_query: string) -> string ![] {
-    var value = "";
-    var first = true;
-    for part in split(path_and_query, "#") limit Iterations(1024) {
-        if first {
-            value = part;
-            first = false;
-        }
-    }
-    return value;
+    return match split_once(path_and_query, "#") {
+        Some((prefix, _)) => prefix,
+        None => path_and_query,
+    };
 }
 
 public flow canonical(url_value: Url) -> Url ![] {
-    return Url {
-        scheme = url_value.scheme,
-        host = url_value.host,
+    let path = trim(strip_fragment(url_value.path_and_query));
+    return {
+        scheme = lowercase(trim(url_value.scheme)),
+        host = lowercase(trim(url_value.host)),
         port = url_value.port,
-        path_and_query = strip_fragment(url_value.path_and_query),
+        path_and_query = if starts_with(path, "/") { path } else { "/" + path },
     };
 }
 
 public flow same_origin(left: Url, right: Url) -> bool ![] {
-    let normalized_left = canonical(left);
-    let normalized_right = canonical(right);
-    if normalized_left.scheme != normalized_right.scheme {
-        return false;
-    }
-    return normalized_left.host == normalized_right.host;
+    return left.port == right.port
+        && lowercase(trim(left.scheme)) == lowercase(trim(right.scheme))
+        && same_domain(left, right);
 }
 
 public flow same_domain(left: Url, right: Url) -> bool ![] {
-    let normalized_left = canonical(left);
-    let normalized_right = canonical(right);
-    return normalized_left.host == normalized_right.host;
+    return lowercase(trim(left.host)) == lowercase(trim(right.host));
 }

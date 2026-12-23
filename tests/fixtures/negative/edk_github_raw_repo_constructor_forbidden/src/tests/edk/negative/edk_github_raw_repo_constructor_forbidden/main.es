@@ -6,7 +6,7 @@ import edk.github.errors.GitHubError;
 import edk.github.tools.issues.create_issue;
 import edk.github.types.{GitHubRepoRef, GitHubRepoSpec};
 
-flow main(args: Array<string>) -> i32 ![EdkGitHub.issue_create, Secret.read, Error<GitHubError>] {
+flow main(args: Array<string>) -> i32 ![EdkGitHub::issue_create, Secret::read, Error<GitHubError>] {
     let spec = GitHubRepoSpec {
         owner = "../owner",
         name = "etas",

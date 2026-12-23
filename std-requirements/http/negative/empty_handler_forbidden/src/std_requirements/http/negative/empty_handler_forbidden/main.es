@@ -20,6 +20,6 @@ let EmptyHttpHandler: ![EdkHttp for HttpActionResponse] = handler {};
 flow main(args: Array<string>) -> i32 ![]
 {
     let request = HttpActionRequest { method = "GET", host = "example.com" };
-    let response = perform EdkHttp.request(request) with EmptyHttpHandler;
+    let response = perform EdkHttp::request(request) with EmptyHttpHandler;
     return response.status;
 }

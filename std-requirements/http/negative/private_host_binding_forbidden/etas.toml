@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-std-requirements/std-req-http-pri
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "std-req-http-private-host-binding-forbidden"

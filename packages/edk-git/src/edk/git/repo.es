@@ -1,6 +1,6 @@
 module edk.git.repo;
 
-import std.text.{contains, split, starts_with, trim};
+import std.text.{contains, ends_with, split, starts_with, trim};
 import edk.git.effects.EdkGit;
 import edk.git.errors.{GitError, GitRefError, git_ref_error};
 import edk.git.types.{BranchRef, BranchSpec, GitDiff, GitDiffFile, GitReadResult, GitRepoRef, GitRepoSpec, GitStatus, GitStatusEntry, GitStatusEntrySpec, RemoteRef, RemoteSpec};
@@ -13,7 +13,7 @@ flow raw_git_repo(name: string, path: string) -> GitRepoSpec ![] {
 }
 
 flow raw_git_repo_ref(repo: GitRepoSpec) -> GitRepoRef ![] {
-    return GitRepoRef(repo);
+    return GitRepoRef { name = repo.name, path = repo.path };
 }
 
 flow raw_branch(name: string) -> BranchSpec ![] {
@@ -21,7 +21,7 @@ flow raw_branch(name: string) -> BranchSpec ![] {
 }
 
 flow raw_branch_ref(branch: BranchSpec) -> BranchRef ![] {
-    return BranchRef(branch);
+    return BranchRef { name = branch.name };
 }
 
 flow raw_remote(name: string, url: string) -> RemoteSpec ![] {
@@ -32,7 +32,7 @@ flow raw_remote(name: string, url: string) -> RemoteSpec ![] {
 }
 
 flow raw_remote_ref(remote: RemoteSpec) -> RemoteRef ![] {
-    return RemoteRef(remote);
+    return RemoteRef { name = remote.name, url = remote.url };
 }
 
 flow raw_status_entry(path: string, state: string) -> GitStatusEntrySpec ![] {
@@ -43,7 +43,7 @@ flow raw_status_entry(path: string, state: string) -> GitStatusEntrySpec ![] {
 }
 
 flow raw_status_entry_ref(entry: GitStatusEntrySpec) -> GitStatusEntry ![] {
-    return GitStatusEntry(entry);
+    return GitStatusEntry { path = entry.path, state = entry.state };
 }
 
 public flow git_repo(name: string, path: string) -> Result<GitRepoRef, GitRefError> ![] {
@@ -117,25 +117,11 @@ public flow path_escapes_repo(path: string) -> bool ![] {
     return false;
 }
 
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) {
-        last = part;
-    }
-    return last == "";
-}
-
 flow is_safe_ref_component(component: string) -> bool ![] {
     return component != ""
         && !starts_with(component, ".")
-        && !ends_with_text(component, ".")
-        && !ends_with_text(component, ".lock");
+        && !ends_with(component, ".")
+        && !ends_with(component, ".lock");
 }
 
 public flow is_safe_ref_name(value: string) -> bool ![] {
@@ -143,7 +129,7 @@ public flow is_safe_ref_name(value: string) -> bool ![] {
     if name == "" || name == "@" {
         return false;
     }
-    if starts_with(name, "/") || starts_with(name, ".") || ends_with_text(name, "/") || ends_with_text(name, ".") {
+    if starts_with(name, "/") || starts_with(name, ".") || ends_with(name, "/") || ends_with(name, ".") {
         return false;
     }
     if contains(name, " ")
@@ -186,8 +172,8 @@ flow is_safe_remote_url(url: string) -> bool ![] {
         || contains(value, "#")
         || contains(value, "/../")
         || contains(value, "/./")
-        || ends_with_text(value, "/..")
-        || ends_with_text(value, "/.")
+        || ends_with(value, "/..")
+        || ends_with(value, "/.")
     {
         return false;
     }
@@ -206,7 +192,7 @@ flow is_safe_remote_url(url: string) -> bool ![] {
         return contains(value, ":")
             && !contains(value, ":/")
             && !contains(value, ":../")
-            && !ends_with_text(value, ":");
+            && !ends_with(value, ":");
     }
     return false;
 }
@@ -280,10 +266,10 @@ public flow empty_diff() -> GitDiff ![] {
     };
 }
 
-public flow read(repo: GitRepoRef) -> GitReadResult ![EdkGit.read, Error<GitError>] {
-    return perform EdkGit.read(repo);
+public flow read(repo: GitRepoRef) -> GitReadResult ![EdkGit::read, Error<GitError>] {
+    return perform EdkGit::read(repo);
 }
 
-public flow status(repo: GitRepoRef) -> GitStatus ![EdkGit.read, Error<GitError>] {
+public flow status(repo: GitRepoRef) -> GitStatus ![EdkGit::read, Error<GitError>] {
     return read(repo).status;
 }

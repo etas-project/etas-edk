@@ -1,7 +1,7 @@
 module edk.web.effects;
 
-import edk.http.types.Url;
-import edk.web.types.{CrawlPolicy, CrawlResult, SearchQuery, SearchResult, WebPage};
+import std.security.trust.Untrusted;
+import edk.web.types.{CrawlPolicy, CrawlResult, SearchQuery, SearchResult, Url, WebPage};
 
 public effect EdkWeb extends Network {
     action search(query: SearchQuery) -> Array<Untrusted<SearchResult>>;

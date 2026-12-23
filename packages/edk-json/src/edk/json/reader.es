@@ -4,6 +4,7 @@ import std.text.{join, split};
 import edk.json.arena.empty_document;
 import edk.json.parser.parse;
 import edk.json.types.JsonDocument;
+import edk.json.util.count_chars;
 
 public type ArrayReader = {
     lines: Array<string>,
@@ -29,16 +30,6 @@ flow count_lines(lines: Array<string>) -> i32 ![] {
     var count = 0;
     for line in lines {
         count = count + 1;
-    }
-    return count;
-}
-
-flow count_chars(parts: Array<string>) -> i32 ![] {
-    var count = 0;
-    for part in parts {
-        if part != "" {
-            count = count + 1;
-        }
     }
     return count;
 }
@@ -107,10 +98,6 @@ flow capture_segment(r: ArrayReader, start: i32, end: i32,
     return pieces.push(part);
 }
 
-flow backslash() -> string ![Error<IndexError>] {
-    return split("\\", "")[1];
-}
-
 flow whitespace(ch: string) -> bool ![] {
     return ch == " " || ch == "\r" || ch == "\t";
 }
@@ -164,7 +151,7 @@ public flow next_item(reader: ArrayReader) -> ArrayItem ![Error<IndexError>] {
     var depth = 0;
     var in_string = false;
     var escaped = false;
-    let slash = backslash();
+    let slash = "\\";
 
     while true {
         if out.phase == "after" {

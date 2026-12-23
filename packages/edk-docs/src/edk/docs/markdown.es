@@ -13,7 +13,7 @@ public flow document_ast(blocks: Array<DocumentBlock>) -> DocumentAst ![] {
 }
 
 public flow block(kind: string, text: string, level: i32) -> DocumentBlock ![] {
-    return DocumentBlock {
+    return {
         kind = trim(kind),
         text = trim(text),
         level = level,

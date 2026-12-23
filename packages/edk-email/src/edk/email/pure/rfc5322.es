@@ -1,30 +1,11 @@
 module edk.email.pure.rfc5322;
 
 import std.text.{contains, join, trim};
-import edk.email.address.{email_address_value, is_valid_address};
-import edk.email.types.{DeliverableAddress, EmailAddress, EmailDraft, EmailHeaderName, EmailHeaderSpec, EmailHeaderValue, UserEmailHeader};
-
-flow raw_header_name(name: EmailHeaderName) -> string ![] {
-    return name.value;
-}
-
-flow raw_header_value(value: EmailHeaderValue) -> string ![] {
-    return value.value;
-}
-
-flow user_header_spec(item: UserEmailHeader) -> EmailHeaderSpec<EmailHeaderName> ![] {
-    return EmailHeaderSpec<EmailHeaderName> {
-        name = item.name,
-        value = item.value,
-    };
-}
+import edk.email.address.email_address_value;
+import edk.email.types.{DeliverableAddress, EmailAddress, EmailDraft};
 
 public flow has_required_headers<A ~ DeliverableAddress>(draft: EmailDraft<A>) -> bool ![] {
-    var recipients = 0;
-    for recipient in draft.to limit Iterations(65536) {
-        recipients = recipients + 1;
-    }
-    return draft.subject != "" && recipients > 0;
+    return draft.subject != "" && draft.to.len() > 0;
 }
 
 public flow is_safe_header_name(name: string) -> bool ![] {
@@ -69,9 +50,9 @@ public flow has_safe_headers<A ~ DeliverableAddress>(draft: EmailDraft<A>) -> bo
     if !is_safe_header_value(draft.subject) {
         return false;
     }
-    for item in draft.headers limit Iterations(65536) {
-        let spec = user_header_spec(item);
-        if !is_safe_header_name(raw_header_name(spec.name)) || !is_safe_header_value(raw_header_value(spec.value)) {
+    @limits([Iterations(65536)])
+    for item in draft.headers {
+        if !is_safe_header_name(item.name.value) || !is_safe_header_value(item.value.value) {
             return false;
         }
     }

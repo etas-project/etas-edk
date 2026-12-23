@@ -7,7 +7,7 @@ import edk.http.types.{HeaderValue, UserHeaderName};
 flow checked_header_name(value: string) -> UserHeaderName ![Error<HttpError>] {
     return match user_header_name(value) {
         Ok(name) => name,
-        Err(error) => perform Error<HttpError>.raise(error),
+        Err(error) => perform Error::raise<HttpError>(error),
     };
 }
 

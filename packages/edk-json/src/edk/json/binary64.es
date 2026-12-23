@@ -1,6 +1,6 @@
 module edk.json.binary64;
 
-import std.text.{split, join, lowercase, parse_i32, from_i32, starts_with};
+import std.text.{split, lowercase, parse_i32, from_i32, starts_with};
 
 flow size(a: Array<i32>) -> i32 ![] { var n = 0; for x in a { n = n + 1; } return n; }
 flow strings(a: Array<string>) -> i32 ![] { var n = 0; for x in a { n = n + 1; } return n; }

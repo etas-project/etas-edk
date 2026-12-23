@@ -28,6 +28,6 @@ public flow commit_change(message: CommitMessage) -> GitChange ![] {
     };
 }
 
-public flow commit(repo: GitRepoRef, message: CommitMessage) -> CommitReceipt ![EdkGit.write, Error<GitError>] {
-    return perform EdkGit.write(repo, commit_change(message));
+public flow commit(repo: GitRepoRef, message: CommitMessage) -> CommitReceipt ![EdkGit::write, Error<GitError>] {
+    return perform EdkGit::write(repo, commit_change(message));
 }

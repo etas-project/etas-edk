@@ -27,9 +27,9 @@ successfully for this fixture.
 This fixture intentionally does not call `edk.github.issue.create_issue`,
 `edk.github.pr.comment_pr`, `edk.github.pr.get_pr`,
 `edk.github.repo.read`, or `edk.github.tools.*`, because those expose
-runtime-mediated `EdkGitHub.*` actions plus `Secret.read` and require
+runtime-mediated `EdkGitHub.*` actions plus `Secret::read` and require
 GitHub/HTTP/secret handlers. Token reads must remain visible through
-`Secret.read`; they must not be replaced by public string-token arguments or
+`Secret::read`; they must not be replaced by public string-token arguments or
 hidden HTTP handler reads.
 
 `edk.github.pure.webhook_verify.verify_signature_header` is not cryptographic

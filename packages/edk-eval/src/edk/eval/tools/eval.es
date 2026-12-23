@@ -4,9 +4,8 @@ import edk.eval.effects.EdkEval;
 import edk.eval.errors.EvalError;
 import edk.eval.golden.{compare_golden as compare_golden_flow, eval_result, read_fixture};
 import edk.eval.types.{AssertionResult, EvalCase, EvalFixture, EvalResult, EvalSuiteRef, GoldenOutput};
-import edk.workspace.effects.EdkWorkspace;
 
-public tool run_eval_case(suite: EvalSuiteRef, eval_case: EvalCase) -> EvalFixture ![EdkEval.read, EdkWorkspace.read, Error<EvalError>] {
+public tool run_eval_case(suite: EvalSuiteRef, eval_case: EvalCase) -> EvalFixture ![EdkEval::read, Error<EvalError>] {
     return read_fixture(suite, eval_case);
 }
 

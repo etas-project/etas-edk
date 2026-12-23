@@ -1,5 +1,10 @@
 # EDK Package Layout
 
+> Historical planning document. The current language specification leaves
+> package selection to applications. See [architecture](edk-architecture.md)
+> and [verification](../../tests/package-status.md) for the current package
+> boundaries, syntax and test results.
+
 ## 1. Standard Package Shape
 
 Each EDK package should eventually use this shape:

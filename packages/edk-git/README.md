@@ -1,6 +1,6 @@
 # edk-git
 
-Initial source modules:
+Source modules
 
 - `edk.git.effects`
 - `edk.git.types`
@@ -15,11 +15,11 @@ Initial source modules:
 - `edk.git.handlers.preflight`
 
 `repo.status`, `diff.diff`, `patch.apply_patch`, and `commit.commit` expose the
-package-owned `EdkGit.read` and `EdkGit.write` action boundaries. No default Git
+package-owned `EdkGit::read` and `EdkGit::write` action boundaries. No default Git
 handler, dry-run handler, or command fallback is published in this slice.
 
 The architecture permits a future command-based default implementation only when
-`Command.run[GitSandbox]` remains explicit and policy-visible. That default is
+`Command::run<GitSandbox>` remains explicit and policy-visible. That default is
 not implemented here.
 
 `edk.git.handlers.preflight` provides pure request validation before any

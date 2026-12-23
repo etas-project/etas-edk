@@ -8,7 +8,8 @@ import edk.browser.pure.dom_snapshot.{count_snapshot_nodes, snapshot_contains_te
 import edk.browser.selector.{default_click_options, high_impact_click_options, is_css_selector, is_text_selector, is_valid_selector, parse_selector, selector_spec};
 import edk.browser.session.{browser_profile, create_session, default_navigation_options, is_valid_browser_profile, is_valid_navigation_options, is_valid_origin, navigation_options};
 import edk.browser.screenshot.{is_supported_screenshot_media_type, is_valid_screenshot_ref, is_valid_screenshot_request, screenshot_ref, screenshot_request};
-import edk.browser.types.{Selector, Url};
+import edk.browser.types.{BrowserSessionRef, Selector, Url};
+import std.browser.protocol.{BrowserProfile, close, create};
 
 flow must_selector(result: Result<Selector, SelectorError>) -> Selector ![Error<SelectorError>] {
     match result {
@@ -16,7 +17,7 @@ flow must_selector(result: Result<Selector, SelectorError>) -> Selector ![Error<
             return selector;
         }
         Err(error) => {
-            return perform Error<SelectorError>.raise(error);
+            return perform Error<SelectorError>::raise(error);
         }
     }
 }
@@ -38,7 +39,7 @@ flow must_url(result: Result<Url, BrowserError>) -> Url ![Error<BrowserError>] {
             return value;
         }
         Err(error) => {
-            return perform Error<BrowserError>.raise(error);
+            return perform Error<BrowserError>::raise(error);
         }
     }
 }
@@ -54,7 +55,7 @@ flow url_ok(result: Result<Url, BrowserError>) -> bool ![] {
     }
 }
 
-flow main(args: Array<string>) -> i32 ![EdkBrowser.create, EdkBrowserMock.session, Error<BrowserError>, Error<SelectorError>] {
+flow main(args: Array<string>) -> i32 ![Error<std.browser.protocol.BrowserError>, Error<BrowserError>, Error<SelectorError>] {
     let parsed_result = parse_selector("#submit");
     let text_selector_result = parse_selector("text=Send");
     let parsed = must_selector(parsed_result);
@@ -86,8 +87,25 @@ flow main(args: Array<string>) -> i32 ![EdkBrowser.create, EdkBrowserMock.sessio
     let bad_profile = browser_profile("");
     let bad_profile_path = browser_profile("team/default");
     let bad_profile_tab = browser_profile("team\tdefault");
-    let session = create_session(profile, target);
-    let mock_handle = mock_session("session-1", target);
+    // Route the checked request to an explicitly configured offline provider.
+    let session = handle {
+        create_session(profile, target)
+    } with {
+        EdkBrowser::create(request, origin) => {
+            let connection = create(BrowserProfile { name = request.name, endpoint = None, headless = true });
+            resume BrowserSessionRef { session = connection };
+        }
+    };
+    // Inspect the mock request without manufacturing a host capability.
+    let mock_ok = handle {
+        let mock_handle = mock_session("session-1", target);
+        false
+    } with {
+        EdkBrowserMock::session(id, origin) => {
+            finish id == "session-1" && url_value(origin).host == "example.com";
+        }
+    };
+    if !mock_ok { return 1; }
     let default_nav = default_navigation_options();
     let custom_nav = navigation_options(1000, "networkidle");
     let bad_timeout_nav = navigation_options(0, "load");
@@ -157,6 +175,7 @@ flow main(args: Array<string>) -> i32 ![EdkBrowser.create, EdkBrowserMock.sessio
     if screenshot.media_type != "image/png" { return 1; }
     if !screenshot.full_page { return 1; }
     if !is_valid_screenshot_request(screenshot) { return 1; }
+    close(session.session);
     if is_valid_screenshot_request(bad_screenshot_media) { return 1; }
     if !is_supported_screenshot_media_type("image/jpeg") { return 1; }
     if is_supported_screenshot_media_type("image/svg+xml") { return 1; }

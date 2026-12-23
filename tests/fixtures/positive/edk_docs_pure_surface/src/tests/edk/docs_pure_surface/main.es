@@ -2,7 +2,7 @@ module tests.edk.docs_pure_surface.main;
 
 import edk.docs.convert.{docx_format, format, html_format, input_text, is_supported_format, is_valid_document_input, is_valid_document_output, is_valid_format, markdown_format, pdf_format, plain_text_format, safe_conversion_options};
 import edk.docs.docx.docx_with_ast;
-import edk.docs.html.trusted_html_with_ast;
+import edk.docs.html.html_with_ast;
 import edk.docs.markdown.{block, is_valid_block, markdown_from_blocks};
 import edk.docs.mocks.docs.{sample_html_output, sample_markdown, sample_markdown_input, sample_text_output};
 import edk.docs.pure.doc_model.{append_block, ast_is_valid, count_blocks, count_heading_level, count_kind, one_paragraph};
@@ -75,7 +75,7 @@ flow check_markdown_and_model() -> i32 ![] {
     let manual = markdown_from_blocks("Manual", [block("paragraph", "Manual", 0)]);
     let tool_summary = extract_markdown_summary("## Tool Summary");
     let sample = sample_markdown();
-    let html = trusted_html_with_ast("<p>Manual</p>", manual.ast);
+    let html = html_with_ast("<p>Manual</p>", manual.ast);
     let docx = docx_with_ast("Manual", manual.ast);
 
     if count_markdown_blocks(single) != 1 { return 0; }

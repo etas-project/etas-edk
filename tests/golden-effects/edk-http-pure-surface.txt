@@ -37,7 +37,7 @@ Expected checked errors:
 
 This fixture intentionally does not call
 `edk.http.{request,get,post,put,patch,delete,head}`, because those expose the runtime-mediated
-`EdkHttp.request` action and require a host handler. That action boundary is
+`EdkHttp::request` action and require a host handler. That action boundary is
 covered separately by `edk-http-request.txt`.
 
 Executable coverage for the explicit `host:port` parser branch is part of this

@@ -1,17 +1,16 @@
 [package]
 name = "edk-browser"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2026"
 license = "MIT OR Apache-2.0"
-description = "Official EDK browser package skeleton"
+description = "Official EDK browser package"
 repository = "https://github.com/etas-project/etas-edk"
 
 [source]
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
-edk_http = { path = "../edk-http", import = "edk.http" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "edk-browser-smoke"

@@ -9,7 +9,8 @@ import edk.email.message.{draft_to_one, with_idempotency_key};
 import edk.email.provider.send as send_email;
 import edk.email.pure.rfc5322.has_safe_headers;
 import edk.email.types.{EmailAccount, EmailAddress};
-import edk.http.url.https;
+import edk.http.errors.HttpError;
+import edk.http.url.{https, public_url_value};
 import edk.vector.effects.EdkVector;
 import edk.vector.embed.embedding;
 import edk.vector.errors.VectorError;
@@ -26,7 +27,7 @@ flow must_address(result: Result<EmailAddress, AddressError>) -> EmailAddress ![
             return address;
         }
         Err(error) => {
-            return perform Error<AddressError>.raise(error);
+            return perform Error::raise<AddressError>(error);
         }
     }
 }
@@ -37,12 +38,16 @@ flow must_account(result: Result<EmailAccount, EmailError>) -> EmailAccount ![Er
             return account;
         }
         Err(error) => {
-            return perform Error<EmailError>.raise(error);
+            return perform Error::raise<EmailError>(error);
         }
     }
 }
 
-flow main(args: Array<string>) -> i32 ![EdkWeb.search, EdkVector.write, EdkEmail.send, Error<AddressError>, Error<SearchError>, Error<VectorError>, Error<EmailError>] {
+flow main(args: Array<string>) -> i32 ![EdkWeb::search, EdkVector::write, EdkEmail::send, Error<HttpError>, Error<AddressError>, Error<SearchError>, Error<VectorError>, Error<EmailError>] {
+    let url = match https("example.com", "/edk") {
+        Ok(target) => public_url_value(target),
+        Err(error) => perform Error::raise<HttpError>(error),
+    };
     let query = search_query("etas edk", "test-provider", 3);
     let results = search(query);
     let raw_summary = "<p>untrusted web summary</p>";
@@ -50,7 +55,7 @@ flow main(args: Array<string>) -> i32 ![EdkWeb.search, EdkVector.write, EdkEmail
     let safe_summary = "plain text research summary";
     let safe_report = report(safe_summary);
     let sanitized = sanitize(safe_summary);
-    let fixture_results = [untrusted_result(search_result("etas edk", https("example.com", "/edk"), safe_summary, 1))];
+    let fixture_results = [untrusted_result(search_result("etas edk", url, safe_summary, 1))];
     let fixture_result_count = count_untrusted_results(fixture_results);
     let observed_result_count = count_untrusted_results(results);
 

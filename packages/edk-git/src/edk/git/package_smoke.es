@@ -17,7 +17,7 @@ flow must_repo(result: Result<GitRepoRef, GitRefError>) -> GitRepoRef ![Error<Gi
             return repo;
         }
         Err(error) => {
-            return perform Error<GitRefError>.raise(error);
+            return perform Error<GitRefError>::raise(error);
         }
     }
 }
@@ -39,7 +39,7 @@ flow must_branch(result: Result<BranchRef, GitRefError>) -> BranchRef ![Error<Gi
             return value;
         }
         Err(error) => {
-            return perform Error<GitRefError>.raise(error);
+            return perform Error<GitRefError>::raise(error);
         }
     }
 }
@@ -61,7 +61,7 @@ flow must_remote(result: Result<RemoteRef, GitRefError>) -> RemoteRef ![Error<Gi
             return value;
         }
         Err(error) => {
-            return perform Error<GitRefError>.raise(error);
+            return perform Error<GitRefError>::raise(error);
         }
     }
 }
@@ -83,7 +83,7 @@ flow must_status_entry(result: Result<GitStatusEntry, GitRefError>) -> GitStatus
             return value;
         }
         Err(error) => {
-            return perform Error<GitRefError>.raise(error);
+            return perform Error<GitRefError>::raise(error);
         }
     }
 }
@@ -105,7 +105,7 @@ flow must_status(result: Result<GitStatus, GitRefError>) -> GitStatus ![Error<Gi
             return value;
         }
         Err(error) => {
-            return perform Error<GitRefError>.raise(error);
+            return perform Error<GitRefError>::raise(error);
         }
     }
 }

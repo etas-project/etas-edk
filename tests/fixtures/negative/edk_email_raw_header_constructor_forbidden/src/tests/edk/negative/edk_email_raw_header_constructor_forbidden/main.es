@@ -8,7 +8,7 @@ import edk.email.types.{EmailAddress, EmailHeader, EmailHeaderName, EmailHeaderS
 flow checked_address(value: string) -> EmailAddress ![Error<AddressError>] {
     return match parse_address(value) {
         Ok(address) => address,
-        Err(error) => perform Error<AddressError>.raise(error),
+        Err(error) => perform Error::raise<AddressError>(error),
     };
 }
 

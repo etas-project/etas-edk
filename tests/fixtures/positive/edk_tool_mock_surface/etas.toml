@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-tool-mock-surface"
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 edk_browser = { path = "../../../../packages/edk-browser", import = "edk.browser" }
 edk_db = { path = "../../../../packages/edk-db", import = "edk.db" }
 edk_docs = { path = "../../../../packages/edk-docs", import = "edk.docs" }

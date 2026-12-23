@@ -21,6 +21,6 @@ public flow git_diff(files: Array<GitDiffFile>, text: string) -> GitDiff ![] {
     };
 }
 
-public flow diff(repo: GitRepoRef) -> GitDiff ![EdkGit.read, Error<GitError>] {
+public flow diff(repo: GitRepoRef) -> GitDiff ![EdkGit::read, Error<GitError>] {
     return read(repo).diff;
 }

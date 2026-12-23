@@ -5,7 +5,8 @@ import std.text.{contains, split, trim};
 flow first_header_line(bytes_prefix: string) -> string ![] {
     var index = 0;
     var line = "";
-    for part in split(bytes_prefix, "\n") limit Iterations(2) {
+    @limits([Iterations(2)])
+    for part in split(bytes_prefix, "\n") {
         if index == 0 {
             line = trim(part);
         }

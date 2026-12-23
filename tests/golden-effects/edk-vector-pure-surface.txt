@@ -25,5 +25,5 @@ Expected checked errors:
 This fixture intentionally does not call `edk.vector.embed.embed`,
 `edk.vector.store.search`, `edk.vector.store.upsert`, `edk.vector.retrieve`, or
 `edk.vector.tools.retrieve.*`, because those expose runtime-mediated
-`EdkEmbedding.embed` and `EdkVector.*` actions and require provider/store
+`EdkEmbedding::embed` and `EdkVector.*` actions and require provider/store
 handlers.

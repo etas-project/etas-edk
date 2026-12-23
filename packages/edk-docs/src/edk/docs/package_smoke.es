@@ -107,5 +107,8 @@ flow main(args: Array<string>) -> i32 ![] {
     if count_blocks(sanitized.ast) != 0 { return 1; }
     if count_blocks(sanitized_encoded.ast) != 0 { return 1; }
     if count_blocks(pure_sanitized.ast) != 0 { return 1; }
+    if sanitized.html.value != "" { return 1; }
+    if sanitized_encoded.html.value != "" { return 1; }
+    if pure_sanitized.html.value != "plain text" { return 1; }
     return 0;
 }

@@ -46,4 +46,4 @@ metadata, and effect summaries.
 
 `edk.db.tools.query.query_readonly` is intentionally unpublished until
 package-defined typed errors can reject non-readonly SQL before requesting
-`EdkDb.query`.
+`EdkDb::query`.

@@ -1,0 +1,20 @@
+version = 1
+manifest_fingerprint = "etas-lock-input:v1|package=edk-git-pure-surface|version=0.1.0|edition=2026|dependency:edk_git:import=edk.git,path=../../../../packages/edk-git|dependency:std:version=0.16"
+
+[[package]]
+name = "edk-git"
+version = "0.2.0"
+source = "vendor+.etas/vendor/edk/git"
+checksum = "blake3:822f3e89af122082da1a0ac2a033fa9b099361321872ad109f494385c522c9a4"
+dependencies = ["std|std|0.16.0"]
+import_root = "edk.git"
+metadata_fingerprint = "blake3:abfc8ee37572587998aa52e341f4ef1403fd90838c73c2026ef6501199c52aef"
+
+[[package]]
+name = "std"
+version = "0.16.0"
+source = "builtin"
+checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+dependencies = []
+import_root = "std"
+metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"

@@ -2,9 +2,9 @@ module std_requirements.http.positive.std_stream_substrate.main;
 
 import std.codec.text.utf8_encode;
 import std.http.codec.{HttpHeader, HttpWireRequest, HttpWireResponseHead, decode_response_head, encode_request};
-import std.net.tcp.{Host as TcpHost, NetworkError, Port, TcpOptions, TcpStream, connect as tcp_connect};
+import std.net.tcp.{Host as TcpHost, NetworkError, Port, TcpStream, connect as tcp_connect};
 import std.stream.{ByteLimit, StreamError, Timeout as StreamTimeout, close, flush, read_until_limit, write_all};
-import std.tls.{Host as TlsHost, TlsConfig, TlsError, TlsStream, connect as tls_connect};
+import std.tls.{Host as TlsHost, TlsError, TlsStream, connect as tls_connect};
 
 flow fallback_head() -> HttpWireResponseHead ![] {
     let headers: List<HttpHeader> = [];
@@ -59,11 +59,11 @@ flow tcp_round_trip(
 }
 
 flow open_tcp() -> TcpStream ![Error<NetworkError>] {
-    return tcp_connect(TcpHost { host = "example.com" }, Port { port = 443 }, TcpOptions {});
+    return tcp_connect(TcpHost { host = "example.com" }, Port { port = 443 });
 }
 
 flow wrap_tls(stream: TcpStream) -> TlsStream ![Error<TlsError>] {
-    return tls_connect(stream, TlsHost { host = "example.com" }, TlsConfig {});
+    return tls_connect(stream, TlsHost { host = "example.com" });
 }
 
 flow main(args: Array<string>) -> i32 ![] {

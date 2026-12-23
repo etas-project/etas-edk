@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/nominal-type-rejects-raw
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "nominal-type-rejects-raw-string-negative"

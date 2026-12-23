@@ -1,6 +1,6 @@
 # edk-workspace
 
-Initial source modules:
+Source modules
 
 - `edk.workspace.effects`
 - `edk.workspace.types`
@@ -13,18 +13,20 @@ Initial source modules:
 - `edk.workspace.pure.glob_match`
 - `edk.workspace.mocks.filesystem`
 - `edk.workspace.tools.files`
-- `edk.workspace.policies.workspace_policies`
 
 `files.read`, `files.write`, and `files.list` perform package-owned
-`EdkWorkspace.*` actions. No default filesystem handler is published yet because
-public project-root-scoped filesystem substrate is still missing.
-Runtime path-escape rejection before the `EdkWorkspace.*` action boundary is
-tracked in `tests/blocked/edk-workspace-path-escape-runtime-guard.txt`; the
-source must not substitute empty reads/lists or no-op writes for escaped paths.
+`EdkWorkspace` actions. The actions use both the region and path evidence as static
+selectors, as in `EdkWorkspace::read<R, P>`. Filesystem access requires a
+handler supplied by the caller.
+The constructor validates every path segment. The separate runtime guard for
+actions is tracked in `tests/blocked/edk-workspace-path-escape-runtime-guard.txt`.
 
-`read_text` and `write_text` are intentionally not implemented in this slice:
-they require an accepted bytes/text codec surface. Exposing string-only file
-actions would hide the real low-level substrate boundary.
+The model tools `read_bytes`, `write_bytes` and `list_files` accept a concrete
+`WorkspaceRootPath` record so their input schemas can be exported. Create one
+with `workspace_path(value)`. For report-only paths use `report_path(value)` and
+the report-specific flows. The generic file flows still accept explicit region
+and path type arguments. The actions use bytes. Callers can choose a text codec
+from `std.codec.text`.
 
 `edk.workspace.package_smoke` covers path escape rejection including absolute,
 parent-segment, backslash, drive-style, and CR/LF/tab control-character path

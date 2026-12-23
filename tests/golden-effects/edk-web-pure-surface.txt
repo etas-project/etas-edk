@@ -20,9 +20,8 @@ only:
 - deterministic mock fetch/crawl page constructors that preserve `Untrusted`
   page values without registering a fetch or crawl handler.
 
-Current type-shape note: nested URL fields in `edk.web.types` use
-`edk.http.types.Url` directly, and package-mode `check` verifies cross-module
-record construction with explicit URL ports.
+The fixture constructs edk.web.types.Url and HttpResponse directly.
+The filter preserves the Untrusted<string> wrapper.
 
 Expected EDK authority actions: none.
 Expected std authority actions: none.

@@ -8,14 +8,14 @@ import edk.github.types.{BranchRef, GitHubRepoRef, PullRequestRef, PullRequestSp
 flow checked_repo(owner: string, name: string) -> GitHubRepoRef ![Error<GitHubError>] {
     return match github_repo(owner, name) {
         Ok(repo) => repo,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_branch(value: string) -> BranchRef ![Error<GitHubError>] {
     return match branch_ref(value) {
         Ok(branch) => branch,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 

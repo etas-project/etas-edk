@@ -4,7 +4,7 @@ import edk.db.sql.db_null;
 import edk.db.types.{CellLookup, DbValue, Row, SqlParam};
 
 public flow cell(name: string, value: DbValue) -> SqlParam ![] {
-    return SqlParam { name = name, value = value };
+    return { name = name, value = value };
 }
 
 public flow missing_cell(name: string) -> SqlParam ![] {
@@ -12,35 +12,30 @@ public flow missing_cell(name: string) -> SqlParam ![] {
 }
 
 public flow lookup_cell(row: Row, name: string) -> CellLookup ![] {
-    for item in row.cells limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in row.cells {
         if item.name == name {
-            return CellLookup {
+            return {
                 found = true,
                 cell = item,
             };
         }
     }
-    return CellLookup {
+    return {
         found = false,
         cell = missing_cell(name),
     };
 }
 
-flow count_cells(row: Row) -> i32 ![] {
-    var total = 0;
-    for item in row.cells limit Iterations(65536) {
-        total = total + 1;
-    }
-    return total;
-}
-
 public flow get_cell(row: Row, name: string) -> SqlParam ![Error<IndexError>] {
-    for item in row.cells limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in row.cells {
         if item.name == name {
             return item;
         }
     }
-    return row.cells[count_cells(row)];
+    let length = row.cells.len();
+    return perform Error<IndexError>::raise(IndexError { index = length, length = length });
 }
 
 public flow has_cell(row: Row, name: string) -> bool ![] {

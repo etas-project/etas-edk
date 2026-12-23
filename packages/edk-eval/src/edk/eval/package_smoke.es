@@ -20,8 +20,8 @@ flow main(args: Array<string>) -> i32 ![Error<EvalError>] {
     let diff = diff_text("a", "b");
     let multiline_diff = diff_text("a\nb", "a\rc");
     let trace_result = match_trace(empty_trace(), empty_trace());
-    let expected = trace([trace_expectation("EdkHttp.request", 1)]);
-    let bad_actual = trace([trace_expectation("EdkHttp.request", 2)]);
+    let expected = trace([trace_expectation("EdkHttp::request", 1)]);
+    let bad_actual = trace([trace_expectation("EdkHttp::request", 2)]);
     let mismatch = match_trace(expected, bad_actual);
     let ordered_expected = trace([trace_expectation("A", 1), trace_expectation("B", 2)]);
     let ordered_wrong_actions = trace([trace_expectation("B", 1), trace_expectation("A", 2)]);
@@ -32,8 +32,8 @@ flow main(args: Array<string>) -> i32 ![Error<EvalError>] {
     let duplicate_actual = trace([trace_expectation("A", 1), trace_expectation("B", 2)]);
     let duplicate_mismatch = match_trace(duplicate_expected, duplicate_actual);
     let invalid_expectation = trace_expectation("", 0);
-    let unsafe_action_expectation = trace_expectation("EdkEval.write/bad", 1);
-    let tab_action_expectation = trace_expectation("EdkEval.write\tbad", 1);
+    let unsafe_action_expectation = trace_expectation("EdkEval::write/bad", 1);
+    let tab_action_expectation = trace_expectation("EdkEval::write\tbad", 1);
     let invalid_trace = trace([invalid_expectation]);
     let invalid_trace_result = match_trace(invalid_trace, invalid_trace);
     let fixture = sample_fixture();
@@ -84,11 +84,15 @@ flow main(args: Array<string>) -> i32 ![Error<EvalError>] {
     if is_valid_trace_expectation(invalid_expectation) { return 1; }
     if is_valid_trace_expectation(unsafe_action_expectation) { return 1; }
     if is_valid_trace_expectation(tab_action_expectation) { return 1; }
-    if !is_safe_action_name("EdkEval.write") { return 1; }
-    if is_safe_action_name("EdkEval.write/bad") { return 1; }
-    if is_safe_action_name("EdkEval.write\tbad") { return 1; }
-    if is_safe_action_name("EdkEval.write@bad") { return 1; }
-    if is_safe_action_name("EdkEval.write;bad") { return 1; }
+    if !is_safe_action_name("EdkEval::write") { return 1; }
+    if is_safe_action_name("EdkEval:write") { return 1; }
+    if is_safe_action_name("::write") { return 1; }
+    if is_safe_action_name("EdkEval::") { return 1; }
+    if is_safe_action_name("EdkEval::write::other") { return 1; }
+    if is_safe_action_name("EdkEval::write/bad") { return 1; }
+    if is_safe_action_name("EdkEval::write\tbad") { return 1; }
+    if is_safe_action_name("EdkEval::write@bad") { return 1; }
+    if is_safe_action_name("EdkEval::write;bad") { return 1; }
     if invalid_trace_result.ok { return 1; }
     if count_expectations(expected) != 1 { return 1; }
     if count_cases(fixture) != 1 { return 1; }

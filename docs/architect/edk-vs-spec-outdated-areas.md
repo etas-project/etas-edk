@@ -1,5 +1,10 @@
 # EDK vs SPEC - Remaining Gaps
 
+> Historical planning document. The current language specification leaves
+> package selection to applications. See [architecture](edk-architecture.md)
+> and [verification](../../tests/package-status.md) for the current package
+> boundaries, syntax and test results.
+
 > Purpose: compare the current EDK implementation against the 17 SPEC documents
 > under `etas/docs/design/` and identify design points that EDK has not yet
 > implemented or has fallen behind.
@@ -632,7 +637,7 @@ implementation can be found:
 | `Concurrency(n)` and `WallTime(...)` | Section 16.10 | No uses | Medium |
 | `MemoryRegion`/`Store` | Section 03.6 | No uses | Medium |
 | Mock handlers | Section 17.7 | Data constructors only, not handlers | Medium |
-| Package-mode verification | Section 17.12 | `edk-algorithm`, `edk-workspace`, `edk-http`, `edk-email`, `edk-vector`, and `edk-web` check/run; `edk-browser` checks but cannot run without a real Network/browser host handler; `edk-git`, `edk-github`, and others remain blocked in `package-status.md` | High |
+| Package-mode verification | Section 17.12 | All 14 workspace smoke entries pass ABC compilation, verification and execution with the local SDK. The browser smoke uses offline replay. Consumer imports have separate limits in [package-status.md](../../tests/package-status.md). | High |
 | Golden effects and traces | Section 17.12 | Interim prose only; no structured contracts | Medium |
 | `alias` constraints | Section 17.2.1 | `edk-http/types.es` violates them with aliases such as `alias Url = HttpUrl` | Medium |
 | Paired raw+checked `Spec`/`Ref` convention | Not defined by the SPEC | Internal EDK convention that should be documented in section 17.2.1 | Low: misalignment rather than lag |

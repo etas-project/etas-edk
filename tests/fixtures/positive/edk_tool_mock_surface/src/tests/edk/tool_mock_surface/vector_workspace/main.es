@@ -14,16 +14,16 @@ import edk.workspace.mocks.filesystem.directory_entry;
 import edk.workspace.glob.scope_matches;
 import edk.workspace.path.{is_path_escape, path_scope, workspace_path};
 import edk.workspace.tools.files.list_files;
-import edk.workspace.types.WorkspaceRootPath;
+import edk.workspace.types.{WorkspaceRoot, WorkspaceRootPath};
 
 flow checked_workspace_path(value: string) -> WorkspaceRootPath ![Error<WorkspaceError>] {
     return match workspace_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error::raise<WorkspaceError>(error),
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkEmbedding.embed, EdkVector.search, EdkVector.write, EdkWorkspace.list, Error<EmbeddingError>, Error<VectorError>, Error<WorkspaceError>] {
+flow main(args: Array<string>) -> i32 ![EdkEmbedding::embed, EdkVector::search, EdkVector::write, EdkWorkspace::list<WorkspaceRoot, WorkspaceRootPath>, Error<EmbeddingError>, Error<VectorError>, Error<WorkspaceError>] {
     let store = vector_store("fixture", "mock");
     let model = embedding_model("fixture-embedding", "mock", 3);
     let record = fixture_record("doc-1", "content");

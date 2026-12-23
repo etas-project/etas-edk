@@ -1,5 +1,5 @@
 The `edk_browser_pure_surface` fixture covers deterministic browser helper
-modules only:
+modules and protocol session setup.
 
 - selector parsing, selector-kind predicates, text selector prefix
   normalization, empty selector rejection, and CR/LF selector rejection;
@@ -14,14 +14,14 @@ modules only:
   rejection;
 - deterministic mock snapshot constructors.
 
-Expected EDK authority actions: none.
-Expected std authority actions: none.
-Expected checked errors: none.
+The entry handles EdkBrowser::create and EdkBrowserMock::session locally.
+Creation requests std.effects.Browser::create with profile default, no
+endpoint, and headless enabled. The entry calls std.effects.Browser::close
+after checking screenshot request construction. The mock arm checks the
+normalized id and origin, then finishes without minting a capability.
 
-Package-mode `pkg update`, `pkg lock`, `check`, and `run` currently return
-successfully for this fixture.
+The checked errors include the EDK BrowserError and SelectorError and the
+protocol BrowserError. The success case requires an ABC host configured with
+{"browser_replay":{"profile":"default","headless":true,"exchanges":[]}}.
 
-This fixture intentionally does not call `edk.browser.page.navigate`,
-`edk.browser.page.click`, `edk.browser.page.read`, or `edk.browser.tools.page.*`,
-because those expose runtime-mediated `EdkBrowser.*` actions and require
-browser/WebDriver/CDP handlers.
+No page navigation, click, read, tool dispatch or external browser is used.

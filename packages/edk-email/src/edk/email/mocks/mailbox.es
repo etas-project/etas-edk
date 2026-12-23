@@ -6,7 +6,7 @@ import edk.email.types.{DeliverableAddress, EmailAccount, EmailAddress, EmailAtt
 
 public flow empty_mailbox_page() -> MailboxPage ![] {
     let messages: Array<EmailMessage> = [];
-    return MailboxPage {
+    return {
         messages = messages,
         next_cursor = "",
         done = true,
@@ -14,7 +14,7 @@ public flow empty_mailbox_page() -> MailboxPage ![] {
 }
 
 public flow mailbox_page(messages: Array<EmailMessage>, next_cursor: string) -> MailboxPage ![] {
-    return MailboxPage {
+    return {
         messages = messages,
         next_cursor = next_cursor,
         done = next_cursor == "",
@@ -23,7 +23,8 @@ public flow mailbox_page(messages: Array<EmailMessage>, next_cursor: string) -> 
 
 public flow count_messages(messages: Array<EmailMessage>) -> i32 ![] {
     var total = 0;
-    for message in messages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for message in messages {
         total = total + 1;
     }
     return total;
@@ -36,7 +37,7 @@ public flow count_page_messages(page: MailboxPage) -> i32 ![] {
 public flow email_message(account: EmailAccount, id: string, from: EmailAddress, to: Array<EmailAddress>, subject: string, body: string) -> EmailMessage ![] {
     let headers: Array<UserEmailHeader> = [];
     let attachments: Array<EmailAttachment> = [];
-    return EmailMessage {
+    return {
         id = id,
         account = account,
         from = from,
@@ -50,7 +51,7 @@ public flow email_message(account: EmailAccount, id: string, from: EmailAddress,
 }
 
 public flow accepted_receipt<A ~ DeliverableAddress>(account: EmailAccount, draft: EmailDraft<A>, provider_message_id: string) -> EmailReceipt ![] {
-    return EmailReceipt {
+    return {
         account = account,
         provider_message_id = provider_message_id,
         accepted = true,
@@ -65,7 +66,8 @@ public flow filter_messages(query: EmailQuery, messages: Array<EmailMessage>) ->
     }
 
     var matched = 0;
-    for message in messages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for message in messages {
         if query.limit > 0
             && matched < query.limit
             && (query.search == "" || contains(message.subject, query.search) || contains(message.text_body, query.search))

@@ -13,7 +13,8 @@ public flow snapshot(entries: Array<WorkspaceEntry>) -> WorkspaceSnapshot ![] {
 
 public flow count_entries(snapshot: WorkspaceSnapshot) -> i32 ![] {
     var total = 0;
-    for entry in snapshot.entries limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for entry in snapshot.entries {
         total = total + 1;
     }
     return total;

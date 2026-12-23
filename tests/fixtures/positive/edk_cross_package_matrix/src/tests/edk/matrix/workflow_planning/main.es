@@ -13,37 +13,37 @@ import edk.workspace.errors.WorkspaceError;
 import edk.workspace.files.list;
 import edk.workspace.glob.scope_matches;
 import edk.workspace.path.{path_scope, workspace_path};
-import edk.workspace.types.WorkspaceRootPath;
+import edk.workspace.types.{WorkspaceRoot, WorkspaceRootPath};
 
 flow checked_workspace_path(value: string) -> WorkspaceRootPath ![Error<WorkspaceError>] {
     return match workspace_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error::raise<WorkspaceError>(error),
     };
 }
 
 flow checked_github_repo(owner: string, name: string) -> GitHubRepoRef ![Error<GitHubError>] {
     return match github_repo(owner, name) {
         Ok(repo) => repo,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_branch_ref(value: string) -> BranchRef ![Error<GitHubError>] {
     return match branch_ref(value) {
         Ok(branch) => branch,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_pull_request(repo: GitHubRepoRef, number: i32, head: BranchRef, base: BranchRef) -> PullRequestRef<GitHubRepoRef, BranchRef, BranchRef> ![Error<GitHubError>] {
     return match pull_request(repo, number, head, base) {
         Ok(pr) => pr,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkGitHub.read, EdkWorkspace.list, Secret.read, Error<GitHubError>, Error<WorkspaceError>, Error<IndexError>] {
+flow main(args: Array<string>) -> i32 ![EdkGitHub::read, EdkWorkspace::list<WorkspaceRoot, WorkspaceRootPath>, Secret::read, Error<GitHubError>, Error<WorkspaceError>, Error<IndexError>, Error<BudgetExceeded>] {
     let graph = DirectedGraph {
         nodes = 3,
         edges = [
@@ -64,7 +64,7 @@ flow main(args: Array<string>) -> i32 ![EdkGitHub.read, EdkWorkspace.list, Secre
     let result = get_pr(repo, pr);
     let workspace_root = checked_workspace_path(".");
     let workspace_scope = path_scope(".");
-    let entries = list(workspace_root);
+    let entries = list<WorkspaceRoot, WorkspaceRootPath>(workspace_root);
 
     if !order.acyclic { return 1; }
     if !schedule.feasible { return 1; }

@@ -1,8 +1,7 @@
 module edk.web.pure.html_extract;
 
 import std.text.{contains, lowercase, trim};
-import edk.http.types.Url;
-import edk.web.types.HtmlExtractResult;
+import edk.web.types.{HtmlExtractResult, Url};
 
 public flow extract_text(title: string, body: string) -> HtmlExtractResult ![] {
     let links: Array<Url> = [];

@@ -10,8 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-eval-pure-surface"
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
-edk_workspace = { path = "../../../../packages/edk-workspace", import = "edk.workspace" }
+std = { version = "0.16" }
 edk_eval = { path = "../../../../packages/edk-eval", import = "edk.eval" }
 
 [[bin]]

@@ -9,13 +9,10 @@ import edk.http.transport.execute_request;
 import edk.http.types.{HttpMethod, HttpRequest, HttpResponse, PublicHttpUrl, RequestBody, RequestOptions};
 import edk.http.url.parse_public_url;
 
-public alias HttpError = {
-    kind: string,
-    message: string,
-};
+public import edk.http.errors.HttpError;
 
 flow raise_http_error(error: HttpError) -> never ![Error<HttpError>] {
-    return perform Error<HttpError>.raise(error);
+    return perform Error<HttpError>::raise(error);
 }
 
 flow ensure_preflight(method: HttpMethod, host: string, request: HttpRequest) -> unit ![Error<HttpError>] {
@@ -33,11 +30,11 @@ flow parse_request_url(value: string) -> PublicHttpUrl ![Error<HttpError>] {
     };
 }
 
-flow request(req: HttpRequest) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+flow request(req: HttpRequest) -> HttpResponse ![Error<HttpError>] {
     let normalized = normalize_request(req);
     ensure_preflight(normalized.method, normalized.url.host, normalized);
-    let response = perform EdkHttp.request(lower_request(normalized)) with {
-        EdkHttp.request(request) => {
+    let response = perform EdkHttp::request(lower_request(normalized)) with {
+        EdkHttp::request(request) => {
             let internal = raise_request(request);
             let method = internal.method;
             let host = internal.url.host;
@@ -47,50 +44,50 @@ flow request(req: HttpRequest) -> HttpResponse ![EdkHttp.request, Error<HttpErro
     return raise_response(response);
 }
 
-public flow get(url: string, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow get(url: string, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return get_url(parse_request_url(url), options);
 }
 
-public flow post(url: string, body: RequestBody, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow post(url: string, body: RequestBody, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return post_url(parse_request_url(url), body, options);
 }
 
-public flow put(url: string, body: RequestBody, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow put(url: string, body: RequestBody, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return put_url(parse_request_url(url), body, options);
 }
 
-public flow patch(url: string, body: RequestBody, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow patch(url: string, body: RequestBody, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return patch_url(parse_request_url(url), body, options);
 }
 
-public flow delete(url: string, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow delete(url: string, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return delete_url(parse_request_url(url), options);
 }
 
-public flow head(url: string, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow head(url: string, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return head_url(parse_request_url(url), options);
 }
 
-public flow get_url(url: PublicHttpUrl, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow get_url(url: PublicHttpUrl, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return request(request_with_options(get_method(), url, options));
 }
 
-public flow post_url(url: PublicHttpUrl, body: RequestBody, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow post_url(url: PublicHttpUrl, body: RequestBody, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return request(request_with_body_options(post_method(), url, body, options));
 }
 
-public flow put_url(url: PublicHttpUrl, body: RequestBody, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow put_url(url: PublicHttpUrl, body: RequestBody, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return request(request_with_body_options(put_method(), url, body, options));
 }
 
-public flow patch_url(url: PublicHttpUrl, body: RequestBody, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow patch_url(url: PublicHttpUrl, body: RequestBody, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return request(request_with_body_options(patch_method(), url, body, options));
 }
 
-public flow delete_url(url: PublicHttpUrl, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow delete_url(url: PublicHttpUrl, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return request(request_with_options(delete_method(), url, options));
 }
 
-public flow head_url(url: PublicHttpUrl, options: RequestOptions) -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+public flow head_url(url: PublicHttpUrl, options: RequestOptions) -> HttpResponse ![Error<HttpError>] {
     return request(request_with_options(head_method(), url, options));
 }

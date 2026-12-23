@@ -18,11 +18,11 @@ import edk.workspace.types.WorkspaceRootPath;
 flow checked_workspace_path(value: string) -> WorkspaceRootPath ![Error<WorkspaceError>] {
     return match workspace_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error::raise<WorkspaceError>(error),
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkPdf.read, EdkWorkspace.read, EdkVector.write, Error<PdfError>, Error<VectorError>, Error<WorkspaceError>] {
+flow main(args: Array<string>) -> i32 ![EdkPdf::read, EdkWorkspace::read, EdkVector::write, Error<PdfError>, Error<VectorError>, Error<WorkspaceError>] {
     let path = checked_workspace_path("papers/input.pdf");
     let document = extract_text(path);
     let refs = citations(path);

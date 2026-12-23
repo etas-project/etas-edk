@@ -14,7 +14,7 @@ public alias HeapPop = {
 
 public flow empty_heap() -> HeapI32 ![] {
     let values: Array<i32> = [];
-    return HeapI32 { values = values };
+    return { values = values };
 }
 
 public flow heap_size(heap: HeapI32) -> i32 ![] {
@@ -24,7 +24,8 @@ public flow heap_size(heap: HeapI32) -> i32 ![] {
 flow insert_sorted(values: Array<i32>, value: i32) -> Array<i32> ![] {
     var out: Array<i32> = [];
     var inserted = false;
-    for current in values limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for current in values {
         if !inserted && value <= current {
             out = out.push(value);
             inserted = true;
@@ -38,12 +39,13 @@ flow insert_sorted(values: Array<i32>, value: i32) -> Array<i32> ![] {
 }
 
 public flow insert(heap: HeapI32, value: i32) -> HeapI32 ![] {
-    return HeapI32 { values = insert_sorted(heap.values, value) };
+    return { values = insert_sorted(heap.values, value) };
 }
 
 public flow heap_from_values(values: Array<i32>) -> HeapI32 ![] {
     var heap = empty_heap();
-    for value in values limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for value in values {
         heap = insert(heap, value);
     }
     return heap;
@@ -51,35 +53,37 @@ public flow heap_from_values(values: Array<i32>) -> HeapI32 ![] {
 
 public flow peek_min(heap: HeapI32) -> HeapPop ![Error<IndexError>] {
     if heap_size(heap) == 0 {
-        return HeapPop { found = false, value = 0, heap = heap };
+        return { found = false, value = 0, heap = heap };
     }
-    return HeapPop { found = true, value = heap.values[0], heap = heap };
+    return { found = true, value = heap.values[0], heap = heap };
 }
 
-public flow pop_min(heap: HeapI32) -> HeapPop ![Error<IndexError>] {
+public flow pop_min(heap: HeapI32) -> HeapPop ![Error<IndexError>, Error<BudgetExceeded>] {
     let size = heap_size(heap);
     if size == 0 {
-        return HeapPop { found = false, value = 0, heap = heap };
+        return { found = false, value = 0, heap = heap };
     }
 
     var out: Array<i32> = [];
     var i = 1;
-    while i < size limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while i < size {
         out = out.push(heap.values[i]);
         i = i + 1;
     }
 
-    return HeapPop {
+    return {
         found = true,
         value = heap.values[0],
-        heap = HeapI32 { values = out },
+        heap = { values = out },
     };
 }
 
-public flow is_sorted_ascending(values: Array<i32>) -> bool ![Error<IndexError>] {
+public flow is_sorted_ascending(values: Array<i32>) -> bool ![Error<IndexError>, Error<BudgetExceeded>] {
     let size = count_i32(values);
     var i = 1;
-    while i < size limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while i < size {
         if values[i - 1] > values[i] {
             return false;
         }

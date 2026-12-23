@@ -1,9 +1,9 @@
 module edk.web.trust;
 
-import std.security.trust.Sanitized;
+import std.security.declassify.{SanitizationStrategy, SecurityError, sanitize};
+import std.security.trust.{Sanitized, Untrusted};
 import std.text.{contains, lowercase};
-import edk.http.types.Url;
-import edk.web.types.SanitizedHtml;
+import edk.web.types.{FilteredHtml, SanitizedHtml, Url};
 
 public flow needs_sanitization(html: string) -> bool ![] {
     let normalized = lowercase(html);
@@ -19,15 +19,22 @@ public flow needs_sanitization(html: string) -> bool ![] {
         || contains(normalized, "style=");
 }
 
-public flow sanitize_html(source_url: Url, html: string) -> SanitizedHtml ![] {
-    if needs_sanitization(html) {
-        return SanitizedHtml {
-            html = Sanitized(""),
-            source_url = source_url,
-        };
-    }
+// A string filter has no authority to issue sanitization evidence.
+public flow filter_html(source_url: Url, html: string) -> FilteredHtml ![] {
+    let text = if needs_sanitization(html) { "" } else { html };
+    return FilteredHtml {
+        html = Untrusted { value = text },
+        source_url = source_url,
+    };
+}
+
+public flow sanitize_html(
+    source_url: Url,
+    html: Untrusted<string>,
+    strategy: SanitizationStrategy<string, string>,
+) -> SanitizedHtml ![Error<SecurityError>] {
     return SanitizedHtml {
-        html = Sanitized(html),
+        html = sanitize(html, strategy),
         source_url = source_url,
     };
 }

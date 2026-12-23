@@ -2,10 +2,9 @@ module edk.web.search;
 
 import std.text.{contains, trim};
 import std.security.trust.Untrusted;
-import edk.http.types.Url;
 import edk.web.effects.EdkWeb;
 import edk.web.errors.SearchError;
-import edk.web.types.{SearchQuery, SearchResult, WebSnippet};
+import edk.web.types.{SearchQuery, SearchResult, Url, WebSnippet};
 
 public flow search_query(text: string, provider: string, limit: i32) -> SearchQuery ![] {
     return SearchQuery {
@@ -64,14 +63,14 @@ public flow is_valid_search_query(query: SearchQuery) -> bool ![] {
 }
 
 public flow snippet(text: string, source: string) -> WebSnippet ![] {
-    return WebSnippet {
+    return {
         text = text,
         source = trim(source),
     };
 }
 
 public flow search_result(title: string, url: Url, text: string, rank: i32) -> SearchResult ![] {
-    return SearchResult {
+    return {
         title = trim(title),
         url = url,
         snippet = snippet(text, "search"),
@@ -80,9 +79,9 @@ public flow search_result(title: string, url: Url, text: string, rank: i32) -> S
 }
 
 public flow untrusted_result(result: SearchResult) -> Untrusted<SearchResult> ![] {
-    return Untrusted(result);
+    return Untrusted { value = result };
 }
 
-public flow search(query: SearchQuery) -> Array<Untrusted<SearchResult>> ![EdkWeb.search, Error<SearchError>] {
-    return perform EdkWeb.search(query);
+public flow search(query: SearchQuery) -> Array<Untrusted<SearchResult>> ![EdkWeb::search, Error<SearchError>] {
+    return perform EdkWeb::search(query);
 }

@@ -5,7 +5,6 @@ import edk.eval.assertions.assert_equal;
 import edk.eval.effects.EdkEval;
 import edk.eval.errors.EvalError;
 import edk.eval.types.{AssertionResult, EvalCase, EvalFixture, EvalResult, EvalSuiteRef, EvalWriteReceipt, GoldenOutput};
-import edk.workspace.effects.EdkWorkspace;
 
 public flow eval_suite(name: string, root: string) -> EvalSuiteRef ![] {
     return EvalSuiteRef {
@@ -15,7 +14,7 @@ public flow eval_suite(name: string, root: string) -> EvalSuiteRef ![] {
 }
 
 public flow eval_case(id: string, input: string, expected_output: string) -> EvalCase ![] {
-    return EvalCase {
+    return {
         id = trim(id),
         input = input,
         expected_output = expected_output,
@@ -33,7 +32,8 @@ public flow path_escapes_suite(path: string) -> bool ![] {
     if contains(value, "\t") || contains(value, "\n") || contains(value, "\r") {
         return true;
     }
-    for part in split(value, "/") limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for part in split(value, "/") {
         if part == ".." {
             return true;
         }
@@ -68,11 +68,11 @@ public flow is_valid_eval_case(eval_case: EvalCase) -> bool ![] {
 }
 
 public flow golden_output(text: string) -> GoldenOutput ![] {
-    return GoldenOutput { text = text };
+    return { text = text };
 }
 
-public flow read_fixture(suite: EvalSuiteRef, eval_case: EvalCase) -> EvalFixture ![EdkEval.read, EdkWorkspace.read, Error<EvalError>] {
-    return perform EdkEval.read(suite);
+public flow read_fixture(suite: EvalSuiteRef, eval_case: EvalCase) -> EvalFixture ![EdkEval::read, Error<EvalError>] {
+    return perform EdkEval::read(suite);
 }
 
 public flow compare_golden(eval_case: EvalCase, output: GoldenOutput) -> AssertionResult ![Error<EvalError>] {
@@ -84,7 +84,7 @@ public flow eval_result(suite: EvalSuiteRef, case_id: string, passed: bool, outp
 }
 
 public flow eval_result_with_trace(suite: EvalSuiteRef, case_id: string, passed: bool, output: string, trace_ok: bool) -> EvalResult ![] {
-    return EvalResult {
+    return {
         suite = suite,
         case_id = trim(case_id),
         passed = passed,
@@ -98,6 +98,6 @@ public flow is_valid_eval_result(result: EvalResult) -> bool ![] {
         && is_safe_eval_token(result.case_id);
 }
 
-public flow write_result(suite: EvalSuiteRef, result: EvalResult) -> EvalWriteReceipt ![EdkEval.write, EdkWorkspace.write, Error<EvalError>] {
-    return perform EdkEval.write(suite, result);
+public flow write_result(suite: EvalSuiteRef, result: EvalResult) -> EvalWriteReceipt ![EdkEval::write, Error<EvalError>] {
+    return perform EdkEval::write(suite, result);
 }

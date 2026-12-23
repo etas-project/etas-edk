@@ -4,7 +4,8 @@ import edk.vector.types.{Embedding, SimilarityScore};
 
 public flow count_i32(values: Array<i32>) -> i32 ![] {
     var total = 0;
-    for value in values limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for value in values {
         total = total + 1;
     }
     return total;
@@ -18,6 +19,7 @@ public flow same_dimensions(left: Embedding, right: Embedding) -> bool ![] {
 
 public flow is_valid_embedding(embedding: Embedding) -> bool ![] {
     return embedding.dimensions > 0
+        && embedding.values.length <= 65536
         && count_i32(embedding.values) == embedding.dimensions;
 }
 
@@ -28,8 +30,9 @@ public flow dot_i32(left: Embedding, right: Embedding) -> SimilarityScore ![Erro
 
     var index = 0;
     var score = 0;
-    while index < left.dimensions limit Iterations(65536) {
-        score = score + (left.values[index] * right.values[index]);
+    @limits([Iterations(65536)])
+    for value in left.values {
+        score = score + (value * right.values[index]);
         index = index + 1;
     }
 
@@ -43,8 +46,9 @@ public flow l1_distance_i32(left: Embedding, right: Embedding) -> SimilarityScor
 
     var index = 0;
     var distance = 0;
-    while index < left.dimensions limit Iterations(65536) {
-        let delta = left.values[index] - right.values[index];
+    @limits([Iterations(65536)])
+    for value in left.values {
+        let delta = value - right.values[index];
         if delta < 0 {
             distance = distance - delta;
         } else {
@@ -63,8 +67,9 @@ public flow squared_l2_distance_i32(left: Embedding, right: Embedding) -> Simila
 
     var index = 0;
     var distance = 0;
-    while index < left.dimensions limit Iterations(65536) {
-        let delta = left.values[index] - right.values[index];
+    @limits([Iterations(65536)])
+    for value in left.values {
+        let delta = value - right.values[index];
         distance = distance + (delta * delta);
         index = index + 1;
     }

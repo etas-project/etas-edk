@@ -1,9 +1,9 @@
 module edk.web.crawl;
 
-import edk.http.types.Url;
+import std.security.trust.Untrusted;
 import edk.web.effects.EdkWeb;
 import edk.web.errors.WebError;
-import edk.web.types.{CrawlPolicy, CrawlResult, WebPage};
+import edk.web.types.{CrawlPolicy, CrawlResult, Url, WebPage};
 
 public flow crawl_policy(max_pages: i32, same_domain: bool) -> CrawlPolicy ![] {
     return CrawlPolicy {
@@ -32,6 +32,6 @@ public flow empty_crawl_result(start: Url) -> CrawlResult ![] {
     };
 }
 
-public flow crawl(start: Url, policy: CrawlPolicy) -> CrawlResult ![EdkWeb.crawl, Error<WebError>] {
-    return perform EdkWeb.crawl(start, policy);
+public flow crawl(start: Url, policy: CrawlPolicy) -> CrawlResult ![EdkWeb::crawl, Error<WebError>] {
+    return perform EdkWeb::crawl(start, policy);
 }

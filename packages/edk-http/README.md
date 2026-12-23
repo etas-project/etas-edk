@@ -5,7 +5,7 @@ facade, public HTTP API, configured request construction, pure helpers, wire
 lowering/decoding, transport composition, mocks, and package implementation
 handlers.
 
-With CLI 0.22.7 and std 0.6.1, `etas run packages/edk-http` exercises
+With CLI 0.38.1 and std 0.16.0, `etas run packages/edk-http` exercises
 header handling, HTTP wire conversion and preflight. Building this package
 as a path dependency currently exceeds the package metadata limit of
 1,000,000 definition-header nodes during `etas pkg update`.
@@ -64,19 +64,19 @@ Implemented source layout:
 - `edk.http.mocks.server`
 - `edk.http.mocks.routes`
 - `edk.http.mocks.responses`
-- `edk.http.handlers.default`
+- `edk.http.handlers.preflight`
 - `edk.http.package_api_contract`
 
-The checked action family is `EdkHttp.request`. Public root APIs
-apply the source transport handler internally, so `EdkHttp.request` remains
+The checked action family is `EdkHttp::request`. Public root APIs
+apply the source transport handler internally, so `EdkHttp::request` remains
 in requested-action and trace facts but must not escape from ordinary
-user-facing HTTP calls. Direct user-written `perform EdkHttp.request(...)` is
+user-facing HTTP calls. Direct user-written `perform EdkHttp::request(...)` is
 the advanced extension point; without an explicit handler it must fail as an
 unhandled action.
 `edk.http.api` wrappers parse absolute URL strings into `PublicHttpUrl`
 evidence, construct checked `HttpMethod` evidence, construct `HttpRequest`
 values, and execute through the package transport path. The root `edk.http`
-module is a compatibility facade over that API module. Parse failures are
+module re-exports the checked flows and the shared `HttpError`. Parse failures are
 raised as `HttpError.invalid_url` before transport. Public URL constructors
 such as `https(...)`, `http(...)`, and `url_with_port(...)` now return
 `Result<PublicHttpUrl, HttpError>`; they are checked constructors, not raw
@@ -110,17 +110,16 @@ an unchecked `PublicHttpUrl`. Absolute URL parsing preserves explicit
 `host:port` authority in `Url.port`, applies `80`/`443` defaults for HTTP/HTTPS,
 and rejects missing, non-numeric, or out-of-range ports before transport.
 
-The request flow handles `EdkHttp.request` in its body. Request constructors
+The request flow handles `EdkHttp::request` in its body. Request constructors
 apply default or caller-provided timeout, body-limit, retry, and redirect
-settings; the root `request(req)` path normalizes checked method evidence and preserves
+settings. The internal `request(req)` flow normalizes checked method evidence and preserves
 those request fields before the handler runs. The handler delegates to private
 transport execution, which performs shared preflight validation, rejects
 body-limit overflow before network access, preserves private/reserved host
 access for local test servers while leaving those hosts source-classified for
 future policy metadata, encodes the wire request head
 through `std.http.codec`, opens TCP through `std.net.tcp`, and upgrades HTTPS
-through `std.tls`. It is not a private host HTTP client and not a package
-metadata fallback.
+through `std.tls`. Host permissions apply to the underlying transport.
 
 Request headers and request bodies are source-visible: EDK injects `Host`,
 forwards caller headers as `List<HttpHeader>`, stores both text and raw bytes
@@ -129,9 +128,8 @@ on request/response bodies, and lowers `RequestBody.raw` into the
 shape as informational metadata, but request preflight limits and wire
 `Content-Length` derive exclusively from `std.bytes.len(RequestBody.raw)`.
 Empty `POST`/`PUT`/`PATCH` requests emit `Content-Length: 0`; empty
-`GET`/`HEAD`/`DELETE` requests omit it. The only remaining `usize` to `i32`
-conversion is the explicit fail-closed boundary into the current
-`std.stream.ByteLimit` substrate.
+`GET`/`HEAD`/`DELETE` requests omit it. The stream byte limit uses the request
+body limit directly as a `usize`.
 Caller-provided managed headers such as `Host`, `Connection`, and
 `Content-Length` are rejected by checked header constructors. The client
 `with_header` API accepts only `UserHeaderName` / `HeaderValue` evidence;
@@ -167,9 +165,9 @@ constructors before they are raised by the transport. Package smoke checks keep
 those `HttpError.kind` classifications stable without faking network execution.
 Package smoke keeps direct preflight-helper coverage runnable without faking
 network execution, and now executes the public `request` unsupported-method
-path to prove it raises `HttpError.invalid_method` before transport. The
-positive pure-surface fixture now executes the full preflight rejection suite,
-including invalid header name/value cases, without using a host fallback.
+path to prove it raises `HttpError.invalid_method` before transport. The positive
+pure-surface fixture also covers invalid header names and values when the
+package metadata can be emitted.
 
 Full successful runtime execution of public HTTP calls requires explicit host
 authorization and a checked public target. The earlier loopback runtime probe is
@@ -183,7 +181,7 @@ inline fake handler to make demos pass.
 Executable smoke coverage now includes parsing explicit `host:port` URL
 authority. The source model keeps `Url.port`, direct constructor/preflight
 validation rejects invalid ports, and transport connects with
-`Net.tcp_connect[host, port]`.
+`Net::tcp_connect`. The host and port are action payloads.
 
 Typed JSON helpers are intentionally not part of the current public HTTP layer.
 `std.json.JsonValue`, `parse`, and `stringify` are source-visible to package

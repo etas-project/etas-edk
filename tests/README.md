@@ -1,22 +1,15 @@
-# EDK Tests
+# EDK tests
 
-EDK tests should eventually include:
+Run `python3 tests/compile_packages.py` with an ABC-enabled SDK from the
+repository root to check all members and compile each entry for Agent Runtime.
+Add `--verify-with abc --run` to verify, link and execute the ABC modules.
+See [package status](package-status.md) for the measured rates, external
+consumer results and runtime prerequisites.
 
-- `golden-effects/`
-- `golden-traces/`
-- `diagnostics/`
-- `interpreter-smoke/`
+The fixture notes below document earlier migrations. Their historical pass
+and failure statements refer to the toolchains used at the time.
 
-These directories are placeholders only. They should not contain fake passing
-fixtures. Every fixture should correspond to a real supported language or
-runtime behavior.
-
-Nominal safety transition note: EDK source is currently being moved to the SPEC
-target for nominal evidence types, spec evidence constraints, and checked
-constructors. Some package-mode pass/run statements below are historical until
-`tests/blocked/edk-nominal-public-constructor-gap.txt` is resolved and the
-fixtures are re-verified. Do not downgrade EDK APIs to recover those older green
-checks.
+## Fixture notes
 
 Spec syntax migration fixtures:
 
@@ -26,7 +19,8 @@ Spec syntax migration fixtures:
   `impl Type ~ Spec` evidence satisfying a `T ~ Spec` bound.
 - `tests/fixtures/blocked/spec_impl_compat_equivalence` records that
   compatibility `impl Spec for Type` must normalize to equivalent spec
-  evidence for `T ~ Spec` dispatch. Current frontend support is blocked there.
+  evidence for `T ~ Spec` dispatch. This historical blocked probe now passes
+  on CLI 0.38.1. It remains outside the positive fixture count.
 
 Current fixture policy:
 
@@ -258,12 +252,10 @@ Current fixture policy:
   schemes, raw path spaces/tabs/fragments/backslashes/embedded absolute URLs,
   normalized origins, profiles, and navigation options, DOM summary helpers with
   empty search-text rejection, screenshot request/reference shape validation,
-  deterministic mock snapshot constructors, and a separate mock-only browser
-  session handle that is not accepted by production page APIs. Package-mode
-  results are historical during the nominal safety transition: browser page
-  flows now target `BrowserSession` / `ParsedSelector` spec-bound APIs and are
-  blocked on frontend/package support for those facts plus blocked HTTP
-  dependency metadata.
+  deterministic mock snapshots, and the validated mock session request.
+  Its local handlers check that request and open an offline browser protocol
+  session under the same policy as the package smoke entry. See the
+  [verification report](package-status.md) for the required ABC host.
 - `tests/fixtures/positive/edk_git_pure_surface` covers pure Git diff parsing,
   patch path-token validation including absolute path, `..` segment, backslash,
   drive-style/colon path, rename escape, `/dev/null`, and non-escape `..hidden`
@@ -394,9 +386,7 @@ Current fixture policy:
   templates such as `HttpReadOnly`, `HttpAllowHosts`, `HttpDenyMutations`,
   `HttpNoPrivateNetwork`, `HttpRequireTimeout`, and `HttpBoundedBody` remain
   blocked until package metadata can export action argument templates and
-  request-field policy predicates. Source-local exact HTTP policy coverage
-  lives in `std-requirements/http/positive/scoped_policy_allow_get` and
-  `std-requirements/http/negative/scoped_policy_deny_post`.
+  request-field policy predicates. The old scoped GET and POST probe manifests had no source files.
 - `tests/blocked/edk-http-mock-dry-run-trace.txt` records that HTTP mock and
   dry-run trace execution is blocked; current mocks are deterministic pure
   route-match helpers, not registered production handlers.

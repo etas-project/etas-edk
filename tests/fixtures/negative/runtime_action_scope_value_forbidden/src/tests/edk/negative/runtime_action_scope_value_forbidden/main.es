@@ -8,7 +8,7 @@ type ProbeRequest = {
     host: string,
 };
 
-flow main(args: Array<string>) -> i32 ![EdkProbe.request] {
+flow main(args: Array<string>) -> i32 ![EdkProbe::request] {
     let request = ProbeRequest { host = "example.com" };
-    return perform EdkProbe.request<request.host>(request);
+    return perform EdkProbe::request<request.host>(request);
 }

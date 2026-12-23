@@ -1,6 +1,6 @@
 module edk.github.pr;
 
-import std.text.{contains, split, starts_with, trim};
+import std.text.{contains, ends_with, split, starts_with, trim};
 import edk.github.effects.EdkGitHub;
 import edk.github.errors.GitHubError;
 import edk.github.repo.{is_safe_repo_path, query, rest_path};
@@ -14,7 +14,7 @@ flow github_error(code: string, message: string) -> GitHubError ![] {
 }
 
 flow raise_github_error(error: GitHubError) -> never ![Error<GitHubError>] {
-    return perform Error<GitHubError>.raise(error);
+    return perform Error<GitHubError>::raise(error);
 }
 
 flow raw_branch_spec(value: string) -> BranchSpec ![] {
@@ -23,12 +23,12 @@ flow raw_branch_spec(value: string) -> BranchSpec ![] {
     };
 }
 
-flow raw_branch_ref(spec: BranchSpec) -> BranchRef ![] {
-    return BranchRef(spec);
+flow raw_branch_ref(branch: BranchSpec) -> BranchRef ![] {
+    return BranchRef { name = branch.name };
 }
 
 public flow branch_ref_value(branch: BranchRef) -> BranchSpec ![] {
-    return branch;
+    return { name = branch.name };
 }
 
 public flow branch_ref(value: string) -> Result<BranchRef, GitHubError> ![] {
@@ -49,11 +49,11 @@ flow raw_pull_request<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef
 }
 
 flow raw_pull_request_ref<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef>(pr: PullRequestSpec<R, H, B>) -> PullRequestRef<R, H, B> ![] {
-    return PullRequestRef<R, H, B>(pr);
+    return PullRequestRef<R, H, B> { repo = pr.repo, number = pr.number, head = pr.head, base = pr.base };
 }
 
 public flow pull_request_value<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef>(pr: PullRequestRef<R, H, B>) -> PullRequestSpec<R, H, B> ![] {
-    return pr;
+    return { repo = pr.repo, number = pr.number, head = pr.head, base = pr.base };
 }
 
 public flow pull_request<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef>(repo: R, number: i32, head: H, base: B) -> Result<PullRequestRef<R, H, B>, GitHubError> ![] {
@@ -71,7 +71,7 @@ flow raw_review_path(value: string) -> ReviewPathSpec ![] {
 }
 
 flow raw_review_path_ref(path: ReviewPathSpec) -> ReviewPath ![] {
-    return ReviewPath(path);
+    return ReviewPath { value = path.value };
 }
 
 public flow review_path(value: string) -> Result<ReviewPath, GitHubError> ![] {
@@ -83,8 +83,7 @@ public flow review_path(value: string) -> Result<ReviewPath, GitHubError> ![] {
 }
 
 public flow review_path_value(path: ReviewPath) -> string ![] {
-    let value: ReviewPathSpec = path;
-    return value.value;
+    return path.value;
 }
 
 flow raw_review_comment<P ~ GitHubReviewPath>(path: P, line: i32, body: string) -> ReviewCommentSpec<P> ![] {
@@ -96,11 +95,11 @@ flow raw_review_comment<P ~ GitHubReviewPath>(path: P, line: i32, body: string) 
 }
 
 flow raw_review_comment_ref<P ~ GitHubReviewPath>(comment: ReviewCommentSpec<P>) -> ReviewComment<P> ![] {
-    return ReviewComment<P>(comment);
+    return ReviewComment<P> { path = comment.path, line = comment.line, body = comment.body };
 }
 
 public flow review_comment_value<P ~ GitHubReviewPath>(comment: ReviewComment<P>) -> ReviewCommentSpec<P> ![] {
-    return comment;
+    return { path = comment.path, line = comment.line, body = comment.body };
 }
 
 public flow review_comment<P ~ GitHubReviewPath>(path: P, line: i32, body: string) -> Result<ReviewComment<P>, GitHubError> ![] {
@@ -111,25 +110,11 @@ public flow review_comment<P ~ GitHubReviewPath>(path: P, line: i32, body: strin
     return Ok(raw_review_comment_ref(comment));
 }
 
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) limit Iterations(65536) {
-        last = part;
-    }
-    return last == "";
-}
-
 flow is_safe_ref_component(component: string) -> bool ![] {
     return component != ""
         && !starts_with(component, ".")
-        && !ends_with_text(component, ".")
-        && !ends_with_text(component, ".lock");
+        && !ends_with(component, ".")
+        && !ends_with(component, ".lock");
 }
 
 public flow is_safe_ref_name(value: string) -> bool ![] {
@@ -137,7 +122,7 @@ public flow is_safe_ref_name(value: string) -> bool ![] {
     if name == "" || name == "@" {
         return false;
     }
-    if starts_with(name, "/") || starts_with(name, ".") || ends_with_text(name, "/") || ends_with_text(name, ".") {
+    if starts_with(name, "/") || starts_with(name, ".") || ends_with(name, "/") || ends_with(name, ".") {
         return false;
     }
     if contains(name, " ")
@@ -158,7 +143,7 @@ public flow is_safe_ref_name(value: string) -> bool ![] {
     {
         return false;
     }
-    for component in split(name, "/") limit Iterations(256) {
+    for component in split(name, "/") {
         if !is_safe_ref_component(component) {
             return false;
         }
@@ -183,8 +168,7 @@ public flow is_valid_pull_request_spec<R ~ GitHubTarget, H ~ GitHubBranchRef, B 
 }
 
 public flow is_valid_review_path(path: ReviewPath) -> bool ![] {
-    let value: ReviewPathSpec = path;
-    return is_valid_review_path_spec(value);
+    return is_safe_repo_path(review_path_value(path));
 }
 
 public flow is_valid_review_path_spec(path: ReviewPathSpec) -> bool ![] {
@@ -213,21 +197,21 @@ public flow pr_query<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef>
     }
 }
 
-public flow comment_pr<R ~ GitHubTarget, P ~ GitHubPullRequestTarget<R>, C ~ GitHubReviewPath>(repo: R, pr: P, comment: ReviewComment<C>) -> CommentRef ![EdkGitHub.pr_comment<R>, Secret.read, Error<GitHubError>] {
+public flow comment_pr<R ~ GitHubTarget, P ~ GitHubPullRequestTarget<R>, C ~ GitHubReviewPath>(repo: R, pr: P, comment: ReviewComment<C>) -> CommentRef ![EdkGitHub::pr_comment<R, P, C>, Secret::read, Error<GitHubError>] {
     if !is_valid_review_comment(comment) {
         return raise_github_error(github_error("invalid_review_comment", "invalid review comment"));
     }
-    return perform EdkGitHub.pr_comment(repo, pr, comment);
+    return perform EdkGitHub::pr_comment<R, P, C>(repo, pr, comment);
 }
 
-public flow get_pr<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef>(repo: R, pr: PullRequestRef<R, H, B>) -> GitHubResult<R> ![EdkGitHub.read<R>, Secret.read, Error<GitHubError>] {
+public flow get_pr<R ~ GitHubTarget, H ~ GitHubBranchRef, B ~ GitHubBranchRef>(repo: R, pr: PullRequestRef<R, H, B>) -> GitHubResult<R> ![EdkGitHub::read<R>, Secret::read, Error<GitHubError>] {
     let requested = pr_query(pr);
     match requested {
         Err(error) => {
             return raise_github_error(error);
         }
         Ok(value) => {
-            return perform EdkGitHub.read(repo, value);
+            return perform EdkGitHub::read<R>(repo, value);
         }
     }
 }

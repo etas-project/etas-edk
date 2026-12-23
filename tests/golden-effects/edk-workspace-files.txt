@@ -1,47 +1,46 @@
-Verified with:
-
-etas effects src/edk/workspace/files.es
+The file flows select both a region and a path type. The tools use
+WorkspaceRoot and WorkspaceRootPath as their concrete input scope.
 
 Relevant entries:
 
 flow read
-  escaping effects: [EdkWorkspace.read]
-  requested actions: [EdkWorkspace.read]
+  escaping effects: [EdkWorkspace::read<R, P>, Error<WorkspaceError>]
+  requested actions: [EdkWorkspace::read<R, P>]
   default actions: []
   determinism: RuntimeMediated
   support: requires-host[FileIO]
 
 flow write
-  escaping effects: [EdkWorkspace.write]
-  requested actions: [EdkWorkspace.write]
+  escaping effects: [EdkWorkspace::write<R, P>, Error<WorkspaceError>]
+  requested actions: [EdkWorkspace::write<R, P>]
   default actions: []
   determinism: RuntimeMediated
   support: requires-host[FileIO]
 
 flow list
-  escaping effects: [EdkWorkspace.list]
-  requested actions: [EdkWorkspace.list]
+  escaping effects: [EdkWorkspace::list<R, P>, Error<WorkspaceError>]
+  requested actions: [EdkWorkspace::list<R, P>]
   default actions: []
   determinism: RuntimeMediated
   support: requires-host[FileIO]
 
 tool read_bytes
-  escaping effects: [EdkWorkspace.read]
-  requested actions: [EdkWorkspace.read]
+  escaping effects: [EdkWorkspace::read<WorkspaceRoot, WorkspaceRootPath>, Error<WorkspaceError>]
+  requested actions: [EdkWorkspace::read<WorkspaceRoot, WorkspaceRootPath>]
   default actions: []
   determinism: RuntimeMediated
   support: requires-host[FileIO]
 
 tool write_bytes
-  escaping effects: [EdkWorkspace.write]
-  requested actions: [EdkWorkspace.write]
+  escaping effects: [EdkWorkspace::write<WorkspaceRoot, WorkspaceRootPath>, Error<WorkspaceError>]
+  requested actions: [EdkWorkspace::write<WorkspaceRoot, WorkspaceRootPath>]
   default actions: []
   determinism: RuntimeMediated
   support: requires-host[FileIO]
 
 tool list_files
-  escaping effects: [EdkWorkspace.list]
-  requested actions: [EdkWorkspace.list]
+  escaping effects: [EdkWorkspace::list<WorkspaceRoot, WorkspaceRootPath>, Error<WorkspaceError>]
+  requested actions: [EdkWorkspace::list<WorkspaceRoot, WorkspaceRootPath>]
   default actions: []
   determinism: RuntimeMediated
   support: requires-host[FileIO]

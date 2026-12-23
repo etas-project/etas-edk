@@ -16,7 +16,7 @@ import edk.algorithm.stats.summarize_i32;
 import edk.algorithm.testsupport.generators.{dependency_chain, linear_graph, range_i32};
 import edk.algorithm.types.{Dependency, DirectedGraph, Edge, MatchEdge, WeightedEdge, WeightedGraph};
 
-flow check_graph() -> i32 ![Error<IndexError>] {
+flow check_graph() -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let graph = DirectedGraph {
         nodes = 4,
         edges = [
@@ -60,7 +60,8 @@ flow check_graph() -> i32 ![Error<IndexError>] {
         edges = [Edge { from = 0, to = 1 }],
     };
     var invalid_component_count = 0;
-    for component in invalid_components limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for component in invalid_components {
         invalid_component_count = invalid_component_count + 1;
     }
     let bfs = breadth_first_distance(graph, 0, 3, 16);
@@ -104,7 +105,7 @@ flow check_graph() -> i32 ![Error<IndexError>] {
     return order.nodes[0] + bfs.steps + path.cost;
 }
 
-flow check_collections() -> i32 ![Error<IndexError>] {
+flow check_collections() -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let sorted = stable_sort_i32([5, 1, 3, 1]);
     let ranked = rank_i32_desc([3, 7, 7, 1]);
     let stats = summarize_i32([2, 4, 6, 8]);
@@ -123,7 +124,7 @@ flow check_collections() -> i32 ![Error<IndexError>] {
     return sorted[0] + ranked[0].score + stats.mean + diff.distance + search.steps;
 }
 
-flow check_matching_and_schedule() -> i32 ![Error<IndexError>] {
+flow check_matching_and_schedule() -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let matches = greedy_maximum_matching([
         MatchEdge { left = 0, right = 0 },
         MatchEdge { left = 0, right = 1 },
@@ -190,7 +191,7 @@ flow check_matching_and_schedule() -> i32 ![Error<IndexError>] {
     return matches.count + schedule.order[0] + arbitrary_ids.order[0];
 }
 
-flow check_pure_helpers() -> i32 ![Error<IndexError>] {
+flow check_pure_helpers() -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let queue = push(push(empty_queue(), priority_item(10, 2, 1)), priority_item(20, 1, 2));
     let queue_head = peek_min(queue);
     let heap_head = pop_min(heap_from_values([4, 2, 9]));
@@ -216,7 +217,7 @@ flow check_pure_helpers() -> i32 ![Error<IndexError>] {
     return 1;
 }
 
-flow main(args: Array<string>) -> i32 ![Error<IndexError>] {
+flow main(args: Array<string>) -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let graph_score = check_graph();
     let collection_score = check_collections();
     let schedule_score = check_matching_and_schedule();

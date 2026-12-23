@@ -6,9 +6,11 @@ import std.text.{contains, trim};
 public flow summarize_layout(document: PdfDocument) -> TextLayoutSummary ![] {
     var pages = 0;
     var spans = 0;
-    for page in document.pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
         pages = pages + 1;
-        for span in page.text_spans limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        for span in page.text_spans {
             spans = spans + 1;
         }
     }
@@ -28,8 +30,10 @@ public flow count_text_spans(document: PdfDocument) -> i32 ![] {
 
 public flow count_images(document: PdfDocument) -> i32 ![] {
     var count = 0;
-    for page in document.pages limit Iterations(65536) {
-        for image in page.images limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
+        @limits([Iterations(65536)])
+        for image in page.images {
             count = count + 1;
         }
     }
@@ -38,7 +42,8 @@ public flow count_images(document: PdfDocument) -> i32 ![] {
 
 public flow count_outline_entries(document: PdfDocument) -> i32 ![] {
     var count = 0;
-    for entry in document.outline limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for entry in document.outline {
         count = count + 1;
     }
     return count;
@@ -49,8 +54,10 @@ public flow contains_text(document: PdfDocument, text: string) -> bool ![] {
     if needle == "" {
         return false;
     }
-    for page in document.pages limit Iterations(65536) {
-        for span in page.text_spans limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
+        @limits([Iterations(65536)])
+        for span in page.text_spans {
             if contains(span.text, needle) {
                 return true;
             }

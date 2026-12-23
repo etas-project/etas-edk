@@ -23,11 +23,11 @@ import edk.workspace.types.WorkspaceRootPath;
 flow checked_workspace_path(value: string) -> WorkspaceRootPath ![Error<WorkspaceError>] {
     return match workspace_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error::raise<WorkspaceError>(error),
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkDocs.convert, EdkEval.read, EdkPdf.read, EdkWorkspace.read, Error<DocsError>, Error<EvalError>, Error<PdfError>, Error<WorkspaceError>] {
+flow main(args: Array<string>) -> i32 ![EdkDocs::convert, EdkEval::read, EdkPdf::read, EdkWorkspace::read, Error<DocsError>, Error<EvalError>, Error<PdfError>, Error<WorkspaceError>] {
     let markdown_path = checked_workspace_path("docs/report.md");
     let pdf_path = checked_workspace_path("docs/report.pdf");
     let markdown_input = document_input(markdown_path, markdown_format(), "# Report");

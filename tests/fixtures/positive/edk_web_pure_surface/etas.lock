@@ -1,0 +1,20 @@
+version = 1
+manifest_fingerprint = "etas-lock-input:v1|package=edk-web-pure-surface|version=0.1.0|edition=2026|dependency:edk_web:import=edk.web,path=../../../../packages/edk-web|dependency:std:version=0.16"
+
+[[package]]
+name = "edk-web"
+version = "0.2.0"
+source = "vendor+.etas/vendor/edk/web"
+checksum = "blake3:622930f9983292c01de183e80b8b7c57e1edbd79a2957ae45cae5c7297903159"
+dependencies = ["std|std|0.16.0"]
+import_root = "edk.web"
+metadata_fingerprint = "blake3:4a317077eaaaf7d0a8e76ce9af580efe912188e336aba6104bb88f4a29838232"
+
+[[package]]
+name = "std"
+version = "0.16.0"
+source = "builtin"
+checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+dependencies = []
+import_root = "std"
+metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"

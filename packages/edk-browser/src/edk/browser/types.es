@@ -1,6 +1,7 @@
 module edk.browser.types;
 
-public type BrowserSessionRef;
+// The protocol session carries the host-issued connection identity.
+public type BrowserSessionRef = { session: std.browser.protocol.BrowserSession };
 public type MockBrowserSessionRef;
 
 public spec BrowserSession;

@@ -1,6 +1,6 @@
 module edk.browser.page;
 
-import std.text.{contains, join, lowercase, split, starts_with, trim};
+import std.text.{contains, ends_with, join, lowercase, split, starts_with, trim};
 import edk.browser.effects.EdkBrowser;
 import edk.browser.errors.BrowserError;
 import edk.browser.types.{BrowserSession, DomNode, PageSnapshot, ParsedSelector, Url, UrlSpec};
@@ -64,30 +64,16 @@ public flow is_supported_url_scheme(scheme: string) -> bool ![] {
     return normalized == "http" || normalized == "https";
 }
 
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) limit Iterations(65536) {
-        last = part;
-    }
-    return last == "";
-}
-
 flow is_safe_host_label(label: string) -> bool ![] {
     return label != ""
         && !starts_with(label, "-")
-        && !ends_with_text(label, "-")
+        && !ends_with(label, "-")
         && !contains(label, "_");
 }
 
 flow is_safe_host_token(host: string) -> bool ![] {
     let normalized = lowercase(trim(host));
-    if normalized == "" || starts_with(normalized, ".") || ends_with_text(normalized, ".") {
+    if normalized == "" || starts_with(normalized, ".") || ends_with(normalized, ".") {
         return false;
     }
     if contains(normalized, " ")
@@ -104,7 +90,8 @@ flow is_safe_host_token(host: string) -> bool ![] {
     {
         return false;
     }
-    for label in split(normalized, ".") limit Iterations(128) {
+    @limits([Iterations(128)])
+    for label in split(normalized, ".") {
         if !is_safe_host_label(label) {
             return false;
         }
@@ -148,14 +135,14 @@ public flow empty_snapshot(url: Url) -> PageSnapshot ![] {
     };
 }
 
-public flow navigate<S ~ BrowserSession>(session: S, url: Url) -> PageSnapshot ![EdkBrowser.navigate, Error<BrowserError>] {
-    return perform EdkBrowser.navigate(session, url);
+public flow navigate<S ~ BrowserSession>(session: S, url: Url) -> PageSnapshot ![EdkBrowser::navigate, Error<BrowserError>] {
+    return perform EdkBrowser::navigate(session, url);
 }
 
-public flow click<S ~ BrowserSession, P ~ ParsedSelector>(session: S, selector: P) -> PageSnapshot ![EdkBrowser.click, Error<BrowserError>] {
-    return perform EdkBrowser.click(session, selector);
+public flow click<S ~ BrowserSession, P ~ ParsedSelector>(session: S, selector: P) -> PageSnapshot ![EdkBrowser::click, Error<BrowserError>] {
+    return perform EdkBrowser::click(session, selector);
 }
 
-public flow read<S ~ BrowserSession>(session: S) -> PageSnapshot ![EdkBrowser.read, Error<BrowserError>] {
-    return perform EdkBrowser.read(session);
+public flow read<S ~ BrowserSession>(session: S) -> PageSnapshot ![EdkBrowser::read, Error<BrowserError>] {
+    return perform EdkBrowser::read(session);
 }

@@ -1,11 +1,11 @@
 module edk.email.smtp;
 
-import std.text.{contains, split, starts_with, trim};
+import std.text.{contains, ends_with, split, starts_with, trim};
 import edk.email.errors.SmtpError;
 import edk.email.types.{SmtpEndpoint, TlsSmtpEndpoint};
 
 flow raw_smtp_endpoint(host: string, port: i32, tls: bool) -> SmtpEndpoint ![] {
-    return SmtpEndpoint {
+    return {
         host = trim(host),
         port = port,
         tls = tls,
@@ -21,7 +21,7 @@ flow raw_tls_smtp_endpoint(endpoint: SmtpEndpoint) -> TlsSmtpEndpoint ![] {
 }
 
 public flow smtp_endpoint_value(endpoint: TlsSmtpEndpoint) -> SmtpEndpoint ![] {
-    return SmtpEndpoint {
+    return {
         host = endpoint.host,
         port = endpoint.port,
         tls = endpoint.tls,
@@ -47,30 +47,16 @@ public flow default_submission_endpoint(host: string) -> Result<TlsSmtpEndpoint,
     return smtp_endpoint(host, 587, true);
 }
 
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) limit Iterations(65536) {
-        last = part;
-    }
-    return last == "";
-}
-
 flow is_safe_host_label(label: string) -> bool ![] {
     return label != ""
         && !starts_with(label, "-")
-        && !ends_with_text(label, "-")
+        && !ends_with(label, "-")
         && !contains(label, "_");
 }
 
 flow is_safe_smtp_host(host: string) -> bool ![] {
     let normalized = trim(host);
-    if normalized == "" || starts_with(normalized, ".") || ends_with_text(normalized, ".") {
+    if normalized == "" || starts_with(normalized, ".") || ends_with(normalized, ".") {
         return false;
     }
     if contains(normalized, " ")
@@ -87,7 +73,8 @@ flow is_safe_smtp_host(host: string) -> bool ![] {
     {
         return false;
     }
-    for label in split(normalized, ".") limit Iterations(128) {
+    @limits([Iterations(128)])
+    for label in split(normalized, ".") {
         if !is_safe_host_label(label) {
             return false;
         }

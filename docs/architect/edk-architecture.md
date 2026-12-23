@@ -2,24 +2,10 @@
 
 ## 1. Purpose
 
-EDK is the official Etas tool-kit distribution. It provides common integration
-packages without expanding the source language or the core standard library.
-
-EDK is not a source-language feature:
-
-- it adds no keywords;
-- it adds no special import rules;
-- it has no compiler-private privileges;
-- it is consumed through normal package dependencies and normal imports;
-- it is checked as ordinary Etas package code.
-
-The architectural rule is:
-
-```text
-std = minimal language/runtime substrate
-EDK = official reusable integration packages written in Etas
-applications = domain-specific orchestration, trace-spec policy, and business logic
-```
+EDK is the official application development ecosystem for Etas. The
+standard library supports general-purpose programs and basic agents on its
+own. Applications select the EDK packages they need through ordinary manifests
+and imports. EDK adds no language features or host privileges.
 
 The accepted low-level standard substrate includes source APIs such as
 `std.net.tcp`, `std.stream`, `std.tls`, `std.fs`, `std.http.codec`,
@@ -27,7 +13,7 @@ The accepted low-level standard substrate includes source APIs such as
 These APIs are not high-level integrations. They are the public runtime
 substrate that EDK package handlers and implementations may build on.
 `std.http.codec` operates on std-owned `HttpWire*` types, and secret-backed
-crypto records `Secret.use<K>` instead of revealing secret bytes to pure code.
+crypto records `Secret::use<K>` instead of revealing secret bytes to pure code.
 
 ## 2. Repository Boundary
 
@@ -35,7 +21,7 @@ This repository owns:
 
 - public EDK package APIs;
 - package manifests and package metadata contracts;
-- Etas source implementations, once implemented;
+- Etas source implementations;
 - package handler values used explicitly by EDK public APIs;
 - mock profiles for tests;
 - trace-spec templates and examples;
@@ -55,35 +41,15 @@ If a package cannot be implemented over public `std` substrate primitives, the
 required low-level primitive must be recorded under `std-requirements/` instead
 of hidden behind a package-private host binding.
 
-Accepted substrate action owners use uppercase names without a `Std` prefix:
-
-```text
-Net.tcp_connect[std.net.tcp.host, std.net.tcp.port]
-Stream.read[std.stream.stream]
-Stream.write[std.stream.stream]
-Tls.handshake[std.tls.server_name]
-Fs.read<workspace_root>
-Fs.write<workspace_root>
-Secret.read<key>
-Secret.use<key>
-Browser.attach<profile>
-Browser.send<session>
-Browser.recv<session>
-Browser.screenshot<session>
-```
-
-EDK package actions remain package-owned and source-facing:
-
-```text
-EdkHttp.request
-EdkWorkspace.write<R>
-EdkBrowser.navigate
-```
+Static action references select a member with `::`. Runtime values such as
+a host, browser session or path remain in the payload. Examples include
+`Net::tcp_connect`, `Fs::read<R>`, `Browser::attach`, `EdkHttp::request`
+and `EdkWorkspace::write<R, P>`.
 
 The EDK action is the public package authority boundary. If a public EDK API
 provides default behavior, its source body must explicitly apply a package
 handler with `with`; the lower-level `std` substrate actions are checked in that
-handler implementation. If a EDK action escapes, it is intentionally delegated to
+handler implementation. If an EDK action escapes, it is intentionally delegated to
 the caller or application handler. No package metadata fallback should silently
 dispatch it.
 
@@ -107,30 +73,12 @@ for one. EDK source is written to the SPEC and architecture target; if the
 current frontend cannot check that source yet, the gap is recorded under
 `tests/blocked/` instead of weakening the EDK API shape.
 
-For workspace paths, the intended model is region-indexed evidence:
-
-```etas
-type WorkspaceRoot;
-type ReportsRoot;
-
-spec WorkspaceRegion;
-impl WorkspaceRoot ~ WorkspaceRegion;
-impl ReportsRoot ~ WorkspaceRegion;
-
-type WorkspacePath<R ~ WorkspaceRegion> = {
-    value: string,
-};
-
-spec ReadablePath<R ~ WorkspaceRegion>;
-spec WritablePath<R ~ WorkspaceRegion>;
-spec ListablePath<R ~ WorkspaceRegion>;
-```
-
-`report_path(value)` validates that a runtime string is normalized and remains
-under `reports/**`; only then may it produce `WorkspacePath<ReportsRoot>`.
-Subsequent write APIs can require `WritablePath<ReportsRoot>`. The spec fact
-does not prove a runtime string is safe by itself; only the checked constructor
-produces the evidence value that can satisfy the API boundary.
+The workspace package distinguishes `WorkspaceRootPath` from `ReportPath`.
+Its generic file flows use both a region and a path type. For example, a
+report write requires `WritablePath<ReportsRoot>`. The report constructor
+checks the normalized path against the reports scope. A generic bound alone
+cannot validate a runtime string. The model-facing tools use concrete
+workspace-root paths so the input schema is representable.
 
 The same rule applies to other EDK packages:
 
@@ -169,7 +117,7 @@ edk.http.client    = configured generic client API
 
 There must be no high-level `std.http.request` client. `std` is the runtime
 substrate that lets EDK implement higher-level integrations without compiler
-privileges or private host bindings. A EDK HTTP implementation should be
+privileges or private host bindings. An EDK HTTP implementation should be
 ordinary Etas code shaped like:
 
 ```text
@@ -181,12 +129,12 @@ std.http.codec.decode_response_head(raw_head)
 ```
 
 The public action recorded for trace specs and runtime trace is
-`EdkHttp.request`.
+`EdkHttp::request`.
 Method and host are runtime action payload fields, not action type arguments.
 The EDK HTTP implementation handler may request lower-level substrate actions
 such as
-`Net.tcp_connect[std.net.tcp.host, std.net.tcp.port]`, `Tls.handshake[std.tls.server_name]`, `Stream.write[std.stream.stream]`,
-and `Stream.read[std.stream.stream]`, but those are implementation facts of the handler,
+`Net::tcp_connect`, `Tls::handshake`, `Stream::write`,
+and `Stream::read`, but those are implementation facts of the handler,
 not a reason to move the HTTP client into `std`.
 
 This boundary is intentional because a real HTTP client owns policy-heavy
@@ -196,7 +144,7 @@ body limits, timeout and cancellation, trace/replay/idempotency metadata, and
 SSRF protection. Those APIs are expected to evolve in EDK, while the low-level
 runtime substrate remains small and stable.
 
-Default project templates may import `edk.http.{request, get, post}` so users
+Applications can import `edk.http.{get, post}` so users
 experience HTTP as part of the official distribution. `edk.http.client` is for
 configured client values and should not become a second execution namespace.
 Generic convenience APIs such as `get` and `post` belong at the `edk.http`
@@ -257,26 +205,14 @@ acceptance. Test context reuse,
 bounded reads, stale-publication conflicts, lost acknowledgements, cancellation,
 and absence of implicit deletion/model calls in the underlying storage API.
 
-## 3. Dependency Direction
+## 3. Dependency direction
 
-```text
-application package
-  -> edk package
-      -> lower-level edk package
-          -> std substrate
-              -> runtime/host implementation
-```
-
-EDK packages may depend on each other when the dependency is semantically lower
-level. For example:
-
-- `edk.web` may build on `edk.http`;
-- provider-specific email modules may build on `edk.http` or `edk.email.smtp`;
-- `edk.github` may build on `edk.http`, `edk.git`, and JSON helpers;
-- `edk.docs` may build on `edk.pdf` when converting PDF-derived data.
-
-The dependency direction must not invert. A lower-level package must not import a
-higher-level workflow package.
+Every package uses the public standard library. The only inter-package
+dependencies are `edk-docs` and `edk-pdf` importing `edk-workspace` for
+checked paths. Web search and crawling consume structural URL and response
+values without selecting a transport. The JSON document package delegates
+string escaping to `std.json` and retains indexed access, array reading
+and number lexemes for applications.
 
 ## 4. Effect And Action Model
 
@@ -286,15 +222,15 @@ library effects.
 EDK action names should be package-owned and explicit:
 
 ```text
-EdkHttp.request
-EdkWeb.search
-EdkWorkspace.read<R>
-EdkWorkspace.write<R>
-EdkEmail.send
-EdkDb.query
-EdkVector.search
-EdkBrowser.navigate
-EdkGitHub.issue_create<R>
+EdkHttp::request
+EdkWeb::search
+EdkWorkspace::read<R, P>
+EdkWorkspace::write<R, P>
+EdkEmail::send<A>
+EdkDb::query
+EdkVector::search
+EdkBrowser::navigate
+EdkGitHub::issue_create<R>
 ```
 
 EDK must not reintroduce raw capability strings. Authority must remain visible as
@@ -307,7 +243,7 @@ Each integration package should expose these layers when useful:
 
 | Layer | Owned artifact | Purpose |
 |---|---|---|
-| Effect/action declarations | `EdkX.action<...>` | Static authority boundary |
+| Effect/action declarations | `EdkX::action<...>` | Static authority boundary |
 | Package implementation handler | package exported handler value | Source-visible execution over public substrate, applied explicitly by public APIs |
 | Flow wrapper | ordinary Etas flow | Ergonomic source API |
 | Tool wrapper | ordinary Etas tool | Explicit model-callable API |
@@ -318,44 +254,17 @@ Public flow/tool signatures, effect rows, action parameters, tool schemas,
 default trust labels, determinism classes, idempotency metadata, and replay
 behavior are compatibility surface.
 
-## 6. Completeness Rule
+## 6. Implementation and verification
 
-Every public EDK flow or tool must eventually satisfy one of these conditions:
+Public flows and tools have ordinary checked Etas bodies. Source code installs
+any default handler explicitly. An escaping action needs a handler supplied
+by the caller or host. See [package verification](../../tests/package-status.md)
+for build, consumer and runtime results.
 
-1. it has an Etas body checked like user code;
-2. it is not EDK, but a low-level `std` substrate primitive.
+## 7. Package set
 
-Every user-facing EDK flow or tool that is meant to run by default must
-eventually apply its package implementation handler explicitly in Etas source.
-Every EDK action that escapes is intentionally abstract and must be handled by
-the caller or application; otherwise execution reports an unhandled action.
-
-This initial repository skeleton intentionally contains no implementation files.
-Engineers should add implementation only after the corresponding package
-contract, substrate requirements, mock plan, and golden tests are agreed.
-
-## 7. Package Set
-
-The first package set is:
-
-| Package | Modules | Authority boundary |
-|---|---|---|
-| `edk-http` | `edk.http`, `edk.http.client`, `edk.http.json` | HTTP request/response |
-| `edk-web` | `edk.web.search`, `edk.web.fetch`, `edk.web.crawl` | Search, fetch, crawl |
-| `edk-workspace` | `edk.workspace.files`, `edk.workspace.path` | Project-local file access |
-| `edk-email` | `edk.email.smtp`, `edk.email.provider` | Email send/read |
-| `edk-db` | `edk.db.sql`, `edk.db.pool` | SQL/database access |
-| `edk-vector` | `edk.vector.store`, `edk.vector.embed` | Vector retrieval and writes |
-| `edk-algorithm` | `edk.algorithm.graph`, `edk.algorithm.search`, `edk.algorithm.scheduling`, `edk.algorithm.ranking` | Pure reusable algorithms |
-| `edk-browser` | `edk.browser.page`, `edk.browser.session` | Browser automation |
-| `edk-git` | `edk.git.repo`, `edk.git.diff` | Repository read/write helpers |
-| `edk-github` | `edk.github.issue`, `edk.github.pr` | GitHub API wrappers |
-| `edk-pdf` | `edk.pdf.extract`, `edk.pdf.render` | PDF reading/rendering |
-| `edk-docs` | `edk.docs.markdown`, `edk.docs.html`, `edk.docs.docx` | Document conversion |
-| `edk-eval` | `edk.eval.golden`, `edk.eval.trace` | Evaluation harnesses |
-
-The code-level structure of each package is specified in
-`package-implementation-design.md`.
+The [workspace manifest](../../etas.toml) lists the optional packages.
+Their [package index](../../packages/README.md) describes their current scope.
 
 ## 8. Testing Architecture
 
@@ -383,18 +292,5 @@ EDK should be safe by default:
   execution should be high-impact actions;
 - high-impact actions should ship suggested trace-spec templates;
 - non-idempotent operations should expose idempotency keys where applicable;
-- path, account, host, repository, tenant, datasource, and collection scopes
-  should be effect/action parameters when they matter for trace specs or runtime
-  authority.
-
-## 10. Initial Repository Status
-
-This repository currently contains only:
-
-- workspace skeleton;
-- package directory skeleton;
-- architecture documentation;
-- substrate requirement tracking documents;
-- test and example directory skeletons.
-
-It deliberately contains no `.es` package implementation files.
+- static selectors describe checked types and regions. Runtime resources belong
+  in action payloads and must be checked by the responsible handler.

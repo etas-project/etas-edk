@@ -1,6 +1,6 @@
 module edk.email.address;
 
-import std.text.{contains, lowercase, split, starts_with, trim};
+import std.text.{contains, ends_with, lowercase, split, starts_with, trim};
 import edk.email.errors.{AddressError, EmailError};
 import edk.email.types.{EmailAccount, EmailAccountSpec, EmailAddress, EmailAddressSpec};
 
@@ -9,7 +9,8 @@ flow raw_email_address(display_name: string, address: string) -> EmailAddressSpe
     var local = "";
     var domain = "";
     var index = 0;
-    for part in split(normalized, "@") limit Iterations(16) {
+    @limits([Iterations(16)])
+    for part in split(normalized, "@") {
         if index == 0 {
             local = part;
         }
@@ -18,7 +19,7 @@ flow raw_email_address(display_name: string, address: string) -> EmailAddressSpe
         }
         index = index + 1;
     }
-    return EmailAddressSpec {
+    return {
         display_name = trim(display_name),
         address = normalized,
         local_part = local,
@@ -36,7 +37,7 @@ flow raw_email_address_ref(address: EmailAddressSpec) -> EmailAddress ![] {
 }
 
 public flow email_address_value(address: EmailAddress) -> EmailAddressSpec ![] {
-    return EmailAddressSpec {
+    return {
         display_name = address.display_name,
         address = address.address,
         local_part = address.local_part,
@@ -74,20 +75,6 @@ public flow email_address(display_name: string, address: string) -> Result<Email
     return Ok(raw_email_address_ref(parsed));
 }
 
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) limit Iterations(65536) {
-        last = part;
-    }
-    return last == "";
-}
-
 flow has_unsafe_mailbox_text(value: string) -> bool ![] {
     return contains(value, " ")
         || contains(value, "\t")
@@ -111,7 +98,8 @@ public flow is_valid_address(address: EmailAddress) -> bool ![] {
 
 public flow is_valid_address_spec(address: EmailAddressSpec) -> bool ![] {
     var parts = 0;
-    for part in split(address.address, "@") limit Iterations(16) {
+    @limits([Iterations(16)])
+    for part in split(address.address, "@") {
         parts = parts + 1;
     }
     return address.address != ""
@@ -127,13 +115,14 @@ public flow is_valid_address_spec(address: EmailAddressSpec) -> bool ![] {
 }
 
 flow local_part_has_valid_segments(value: string) -> bool ![] {
-    if starts_with(value, ".") || ends_with_text(value, ".") || contains(value, "..") {
+    if starts_with(value, ".") || ends_with(value, ".") || contains(value, "..") {
         return false;
     }
     if has_unsafe_mailbox_text(value) || contains(value, "/") || contains(value, "?") || contains(value, "#") {
         return false;
     }
-    for part in split(value, ".") limit Iterations(128) {
+    @limits([Iterations(128)])
+    for part in split(value, ".") {
         if part == "" {
             return false;
         }
@@ -144,18 +133,19 @@ flow local_part_has_valid_segments(value: string) -> bool ![] {
 flow is_safe_domain_label(label: string) -> bool ![] {
     return label != ""
         && !starts_with(label, "-")
-        && !ends_with_text(label, "-")
+        && !ends_with(label, "-")
         && !contains(label, "_");
 }
 
 flow domain_has_valid_segments(value: string) -> bool ![] {
-    if !contains(value, ".") || starts_with(value, ".") || ends_with_text(value, ".") || contains(value, "..") {
+    if !contains(value, ".") || starts_with(value, ".") || ends_with(value, ".") || contains(value, "..") {
         return false;
     }
     if has_unsafe_mailbox_text(value) || contains(value, "/") || contains(value, "?") || contains(value, "#") {
         return false;
     }
-    for part in split(value, ".") limit Iterations(128) {
+    @limits([Iterations(128)])
+    for part in split(value, ".") {
         if !is_safe_domain_label(part) {
             return false;
         }
@@ -164,7 +154,7 @@ flow domain_has_valid_segments(value: string) -> bool ![] {
 }
 
 flow raw_email_account_spec(id: string, provider: string, address: EmailAddress) -> EmailAccountSpec ![] {
-    return EmailAccountSpec {
+    return {
         id = trim(id),
         provider = trim(provider),
         address = address,
@@ -180,7 +170,7 @@ flow raw_email_account_ref(account: EmailAccountSpec) -> EmailAccount ![] {
 }
 
 public flow email_account_value(account: EmailAccount) -> EmailAccountSpec ![] {
-    return EmailAccountSpec {
+    return {
         id = account.id,
         provider = account.provider,
         address = account.address,

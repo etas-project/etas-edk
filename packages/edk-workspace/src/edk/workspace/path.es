@@ -2,7 +2,7 @@ module edk.workspace.path;
 
 import std.text.{contains, join, split, starts_with, trim};
 import edk.workspace.errors.{WorkspaceError, workspace_error};
-import edk.workspace.types.{PathScope, ReportPath, ReportsRoot, WorkspacePath, WorkspaceRegion, WorkspaceRoot, WorkspaceRootPath};
+import edk.workspace.types.{PathScope, ReportPath, ReportsRoot, WorkspacePath, WorkspacePathValue, WorkspaceRootPath};
 
 flow split_path(value: string) -> Array<string> ![] {
     return split(value, "/");
@@ -10,7 +10,7 @@ flow split_path(value: string) -> Array<string> ![] {
 
 flow normalize_value(value: string) -> string ![] {
     var parts: Array<string> = [];
-    for part in split_path(value) limit Iterations(65536) {
+    for part in split_path(value) {
         if part != "" && part != "." {
             parts = parts.push(part);
         }
@@ -29,7 +29,7 @@ flow value_escapes_workspace(value: string) -> bool ![] {
     if contains(trimmed, "\n") || contains(trimmed, "\r") || contains(trimmed, "\t") {
         return true;
     }
-    for part in split_path(trimmed) limit Iterations(65536) {
+    for part in split_path(trimmed) {
         if part == ".." {
             return true;
         }
@@ -37,12 +37,12 @@ flow value_escapes_workspace(value: string) -> bool ![] {
     return false;
 }
 
-public flow path_value<R ~ WorkspaceRegion>(path: WorkspacePath<R>) -> string ![] {
-    return path.value;
+public flow path_value<P ~ WorkspacePathValue>(path: P) -> string ![] {
+    return path.path_text();
 }
 
 flow raw_workspace_path(value: string) -> WorkspaceRootPath ![] {
-    return WorkspacePath<WorkspaceRoot> {
+    return WorkspaceRootPath {
         value = trim(value),
     };
 }

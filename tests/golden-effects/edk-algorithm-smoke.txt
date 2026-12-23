@@ -5,6 +5,7 @@ Expected EDK authority actions: none.
 Expected std authority actions: none.
 Expected checked errors:
 - Error<IndexError>
+- Error<BudgetExceeded> for bounded while loops
 
 Covered deterministic graph behavior:
 - `toposort` uses the smallest available node as the tie-break when multiple
@@ -26,7 +27,7 @@ Covered deterministic graph behavior:
   order.
 
 Current limitation:
-- Custom typed Error<T>.raise for EDK-owned error types is tracked as a
+- Custom typed Error::raise<T> for EDK-owned error types is tracked as a
   frontend/std gap. The initial reference implementation returns explicit
   status fields for algorithmic failures instead of declaring fake handled
   errors. `shortest_path` distinguishes `ok`, `no_path`, `invalid_graph`, and

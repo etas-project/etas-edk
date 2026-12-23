@@ -1,6 +1,21 @@
 module edk.web.types;
 
-import edk.http.types.Url;
+import std.security.trust.{Sanitized, Untrusted};
+
+// These transparent values can be passed from a client without coupling
+// web search, crawling or test fixtures to that client's transport.
+public alias Url = {
+    scheme: string,
+    host: string,
+    port: i32,
+    path_and_query: string,
+};
+
+public alias HttpResponse = {
+    status: i32,
+    headers: { entries: Array<{ name: string, value: string }> },
+    body: { media_type: string, raw: bytes, text: string },
+};
 
 public alias SearchQuery = {
     text: string,
@@ -47,6 +62,11 @@ public alias CrawlResult = {
 public alias RobotsDecision = {
     allowed: bool,
     reason: string,
+};
+
+public alias FilteredHtml = {
+    html: Untrusted<string>,
+    source_url: Url,
 };
 
 public alias SanitizedHtml = {

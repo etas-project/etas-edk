@@ -1,9 +1,9 @@
 module edk.json.tatqa;
 
-import std.io.{IOError as IoError, eprintln, println, read_all};
+import std.io.{IOError, eprintln, println, read_all};
 import std.bytes.len as bytes_len;
 import std.codec.text.{Strict, utf8_decode};
-import std.fs.{IOError, Region, WorkspacePath, path, read_bytes};
+import std.fs.{Region, WorkspacePath, path, read_bytes};
 import std.text.{split, from_i32, from_usize, trim};
 import edk.json.parser.parse;
 import edk.json.reader.{array_reader, next_item};
@@ -78,7 +78,7 @@ flow child_count(item: JsonNode) -> i32 ![] {
     return count;
 }
 
-flow validate_reader(input: string, expected_groups: i32, expected_nodes: i32, expected_objects: i32, expected_arrays: i32, expected_strings: i32, expected_numbers: i32, expected_bools: i32) -> i32 ![Error<IoError>, Error<IndexError>] {
+flow validate_reader(input: string, expected_groups: i32, expected_nodes: i32, expected_objects: i32, expected_arrays: i32, expected_strings: i32, expected_numbers: i32, expected_bools: i32) -> i32 ![Error<IOError>, Error<IndexError>] {
     var reader = array_reader(input);
     var count = 0;
     var stats = empty_stats();
@@ -102,7 +102,7 @@ flow validate_reader(input: string, expected_groups: i32, expected_nodes: i32, e
     }
 }
 
-flow emit_reader(input: string) -> i32 ![Error<IoError>, Error<IndexError>] {
+flow emit_reader(input: string) -> i32 ![Error<IOError>, Error<IndexError>] {
     var reader = array_reader(input);
     var count = 0;
     while true {
@@ -126,7 +126,7 @@ flow material_path(name: string) -> Result<WorkspacePath<MaterialRoot>, IOError>
     return path<MaterialRoot>(name);
 }
 
-flow files_main(mode: string) -> i32 ![Error<IoError>, Error<IOError>, Error<IndexError>] {
+flow files_main(mode: string) -> i32 ![Error<IOError>, Error<IndexError>] {
     let names = split(read_all(), "\n");
     var files = 0;
     var total_bytes: usize = 0;
@@ -171,7 +171,7 @@ flow files_main(mode: string) -> i32 ![Error<IoError>, Error<IOError>, Error<Ind
     return 0;
 }
 
-public flow files(args: Array<string>) -> i32 ![Error<IoError>, Error<IOError>, Error<IndexError>] {
+public flow files(args: Array<string>) -> i32 ![Error<IOError>, Error<IndexError>] {
     let mode = args[0];
     if mode == "files-json" || mode == "files-read" {
         return files_main(mode);
@@ -179,7 +179,7 @@ public flow files(args: Array<string>) -> i32 ![Error<IoError>, Error<IOError>, 
     return 6;
 }
 
-public flow main(args: Array<string>) -> i32 ![Error<IoError>, Error<IndexError>] {
+public flow main(args: Array<string>) -> i32 ![Error<IOError>, Error<IndexError>] {
     let mode = args[0];
     let input = read_all();
     if mode == "reader-dev" {

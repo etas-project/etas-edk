@@ -12,7 +12,7 @@ public flow citation_key(prefix: string, index: i32) -> string ![] {
 }
 
 public flow citation_from_span(key: string, span: PdfTextSpan) -> CitationRef ![] {
-    return CitationRef {
+    return {
         key = key,
         page = span.page,
         text = span.text,
@@ -22,8 +22,10 @@ public flow citation_from_span(key: string, span: PdfTextSpan) -> CitationRef ![
 public flow citation_map(document: PdfDocument) -> Array<CitationRef> ![] {
     var citations: Array<CitationRef> = [];
     var index = 0;
-    for page in document.pages limit Iterations(65536) {
-        for span in page.text_spans limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
+        @limits([Iterations(65536)])
+        for span in page.text_spans {
             citations = citations.push(citation_from_span(citation_key("span", index), span));
             index = index + 1;
         }
@@ -33,7 +35,8 @@ public flow citation_map(document: PdfDocument) -> Array<CitationRef> ![] {
 
 public flow count_citations(citations: Array<CitationRef>) -> i32 ![] {
     var count = 0;
-    for citation in citations limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for citation in citations {
         count = count + 1;
     }
     return count;
@@ -62,7 +65,8 @@ public flow is_safe_citation_key(key: string) -> bool ![] {
 }
 
 flow citation_key_seen(keys: Array<string>, key: string) -> bool ![] {
-    for seen in keys limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for seen in keys {
         if seen == key {
             return true;
         }
@@ -72,7 +76,8 @@ flow citation_key_seen(keys: Array<string>, key: string) -> bool ![] {
 
 public flow citation_keys_unique(citations: Array<CitationRef>) -> bool ![] {
     var keys: Array<string> = [];
-    for citation in citations limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for citation in citations {
         if citation_key_seen(keys, citation.key) {
             return false;
         }
@@ -82,7 +87,8 @@ public flow citation_keys_unique(citations: Array<CitationRef>) -> bool ![] {
 }
 
 public flow citation_page_in_document(document: PdfDocument, citation: CitationRef) -> bool ![] {
-    for page in document.pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
         if page.number == citation.page {
             return true;
         }
@@ -94,7 +100,8 @@ public flow citations_valid_for_document(document: PdfDocument, citations: Array
     if !citation_keys_unique(citations) {
         return false;
     }
-    for citation in citations limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for citation in citations {
         if !is_valid_citation(citation) || !citation_page_in_document(document, citation) {
             return false;
         }
@@ -107,7 +114,8 @@ public flow citation_keys_prefixed(citations: Array<CitationRef>, prefix: string
     if !is_safe_citation_key(expected) {
         return false;
     }
-    for citation in citations limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for citation in citations {
         if !starts_with(citation.key, expected) {
             return false;
         }
@@ -115,6 +123,6 @@ public flow citation_keys_prefixed(citations: Array<CitationRef>, prefix: string
     return true;
 }
 
-public flow citations(path: WorkspaceRootPath) -> Array<CitationRef> ![EdkPdf.read, EdkWorkspace.read, Error<PdfError>] {
-    return citation_map(perform EdkPdf.read(path));
+public flow citations(path: WorkspaceRootPath) -> Array<CitationRef> ![EdkPdf::read, EdkWorkspace::read, Error<PdfError>] {
+    return citation_map(perform EdkPdf::read(path));
 }

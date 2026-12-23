@@ -49,7 +49,8 @@ public flow record_matches(filter: VectorFilter, record: VectorRecord) -> bool !
         return false;
     }
 
-    for item in record.metadata limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in record.metadata {
         if metadata_matches(filter, item) {
             return true;
         }

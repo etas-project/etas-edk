@@ -14,61 +14,61 @@ import edk.workspace.effects.EdkWorkspace;
 import edk.workspace.errors.WorkspaceError;
 import edk.workspace.files.list;
 import edk.workspace.path.workspace_path;
-import edk.workspace.types.WorkspaceRootPath;
+import edk.workspace.types.{WorkspaceRoot, WorkspaceRootPath};
 
 flow checked_workspace_path(value: string) -> WorkspaceRootPath ![Error<WorkspaceError>] {
     return match workspace_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<WorkspaceError>.raise(error),
+        Err(error) => perform Error::raise<WorkspaceError>(error),
     };
 }
 
 flow checked_git_repo(name: string, path: string) -> GitRepoRef ![Error<GitRefError>] {
     return match git_repo(name, path) {
         Ok(repo) => repo,
-        Err(error) => perform Error<GitRefError>.raise(error),
+        Err(error) => perform Error::raise<GitRefError>(error),
     };
 }
 
 flow checked_github_repo(owner: string, name: string) -> GitHubRepoRef ![Error<GitHubError>] {
     return match github_repo(owner, name) {
         Ok(repo) => repo,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_branch_ref(value: string) -> BranchRef ![Error<GitHubError>] {
     return match branch_ref(value) {
         Ok(branch) => branch,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_pull_request(repo: GitHubRepoRef, number: i32, head: BranchRef, base: BranchRef) -> PullRequestRef<GitHubRepoRef, BranchRef, BranchRef> ![Error<GitHubError>] {
     return match pull_request(repo, number, head, base) {
         Ok(pr) => pr,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_review_path(value: string) -> ReviewPath ![Error<GitHubError>] {
     return match review_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
 flow checked_review_comment(path: ReviewPath, line: i32, body: string) -> ReviewComment<ReviewPath> ![Error<GitHubError>] {
     return match review_comment(path, line, body) {
         Ok(comment) => comment,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkGit.read, EdkGitHub.pr_comment, EdkWorkspace.list, Secret.read, Error<GitError>, Error<GitRefError>, Error<GitHubError>, Error<WorkspaceError>] {
+flow main(args: Array<string>) -> i32 ![EdkGit::read, EdkGitHub::pr_comment, EdkWorkspace::list<WorkspaceRoot, WorkspaceRootPath>, Secret::read, Error<GitError>, Error<GitRefError>, Error<GitHubError>, Error<WorkspaceError>] {
     let repo = checked_git_repo("etas", ".");
     let current_diff = diff(repo);
-    let entries = list(checked_workspace_path("."));
+    let entries = list<WorkspaceRoot, WorkspaceRootPath>(checked_workspace_path("."));
 
     let github_repo = checked_github_repo("etas-lang", "etas");
     let head = checked_branch_ref("feature");

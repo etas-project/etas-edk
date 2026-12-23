@@ -22,9 +22,10 @@ public type Parsed = {
 };
 
 flow cursor(input: string) -> Cursor ![] {
+    let parts = split(input, "");
     return Cursor {
-        chars = split(input, ""),
-        length = count_chars(split(input, "")),
+        chars = parts,
+        length = count_chars(parts),
         pos = 0,
         document = JsonDocument { chunks = [], tail = [], full_chunks = 0, tail_size = 0, root = 0 },
         ok = true,
@@ -144,10 +145,6 @@ flow advance_n(c: Cursor, count: i32) -> Cursor ![] {
     return out;
 }
 
-flow bs() -> string ![Error<IndexError>] {
-    return split("\\", "")[1];
-}
-
 flow string_value(c: Cursor) -> Parsed ![Error<IndexError>] {
     var current = advance(c);
     var pieces: Array<string> = [];
@@ -157,13 +154,13 @@ flow string_value(c: Cursor) -> Parsed ![Error<IndexError>] {
             let text = join(pieces, "");
             return scalar(advance(current), "string", text);
         }
-        if ch == bs() {
+        if ch == "\\" {
             current = advance(current);
             if current.pos >= current.length {
                 return fail(current, "truncated escape at position " + from_i32(current.pos));
             }
             let escaped = peek(current);
-            if escaped == "\"" || escaped == bs() || escaped == "/" {
+            if escaped == "\"" || escaped == "\\" || escaped == "/" {
                 pieces = pieces.push(escaped);
             } else if escaped == "b" || escaped == "f" {
                 if escaped == "b" { pieces = pieces.push(control(8)); } else { pieces = pieces.push(control(12)); }
@@ -186,7 +183,7 @@ flow string_value(c: Cursor) -> Parsed ![Error<IndexError>] {
                     if current.pos + 10 >= current.length { return fail(current, "missing low surrogate"); }
                     width = 10;
                 }
-                var raw = bs(); index = 0;
+                var raw = "\\"; index = 0;
                 while index <= width { raw = raw + current.chars[current.pos + 1 + index]; index = index + 1; }
                 let decoded = decode_unicode(raw);
                 if !decoded.ok { return fail(current, "invalid unicode escape or surrogate pair"); }

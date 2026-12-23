@@ -27,7 +27,7 @@ flow must_headers(result: Result<Headers, HttpError>) -> Headers ![Error<HttpErr
             return headers;
         }
         Err(error) => {
-            return perform Error<HttpError>.raise(error);
+            return perform Error::raise<HttpError>(error);
         }
     }
 }
@@ -45,7 +45,7 @@ flow must_request(result: Result<HttpRequest, HttpError>) -> HttpRequest ![Error
             return request;
         }
         Err(error) => {
-            return perform Error<HttpError>.raise(error);
+            return perform Error::raise<HttpError>(error);
         }
     }
 }
@@ -56,7 +56,7 @@ flow must_url(result: Result<PublicHttpUrl, HttpError>) -> PublicHttpUrl ![Error
             return url;
         }
         Err(error) => {
-            return perform Error<HttpError>.raise(error);
+            return perform Error::raise<HttpError>(error);
         }
     }
 }

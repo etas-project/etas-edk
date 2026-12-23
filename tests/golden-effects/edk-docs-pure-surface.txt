@@ -33,9 +33,9 @@ imported `tool` aliases are not exposed as runtime values.
 Non-goals:
 
 - no file conversion flow;
-- no `convert_document` tool call, because it exposes `EdkDocs.convert`;
+- no `convert_document` tool call, because it exposes `EdkDocs::convert`;
 - no byte/text codec shortcut;
 - no native DOCX/PDF parser or converter;
 - no default conversion handler;
-- no path-scoped `EdkDocs.convert` replay until package-defined action
+- no path-scoped `EdkDocs::convert` replay until package-defined action
   scope metadata exists.

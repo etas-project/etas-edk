@@ -15,7 +15,7 @@ import edk.http.url.{https, is_supported_scheme, public_url_value};
 flow must_url(result: Result<PublicHttpUrl, HttpError>) -> PublicHttpUrl ![Error<HttpError>] {
     return match result {
         Ok(url) => url,
-        Err(error) => perform Error<HttpError>.raise(error),
+        Err(error) => perform Error::raise<HttpError>(error),
     };
 }
 

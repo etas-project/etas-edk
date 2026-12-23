@@ -1,14 +1,13 @@
 # edk-json
 
 JSON document parsing, access, construction, serialization and comparison for
-ETAS. Package version `0.1.0` uses std `0.6`.
+Etas. Package version `0.2.0` uses std `0.16`.
 
-The document parser, reader and serializer are implemented in ETAS. Unicode
-escape decoding currently delegates a quoted escape fragment to
-`std.json.parse` and `std.json.stringify`, because the available runtime lacks
-a Unicode scalar constructor. This is not a wholly independent JSON parser.
-Python scripts are external development/test oracles, not production JSON
-parsing implementations.
+The parser and array reader preserve number lexemes and object member order.
+They use `std.json.parse` to decode Unicode escape fragments. The serializer
+uses `std.json.stringify` for string values and member names. Numeric text
+is written directly so it never has to round-trip through `f64`.
+Python scripts provide development and test oracles.
 
 ## Document API
 
@@ -33,8 +32,7 @@ including nested and empty containers and direct UTF-8 text. String escapes
 include quote, backslash, slash, `\b`, `\f`, `\n`, `\r`, `\t` and `\uXXXX`,
 including valid UTF-16 surrogate pairs. Malformed Unicode escapes, unpaired
 surrogates and unescaped C0 control characters are rejected. Serialization
-escapes C0 controls. The Unicode helper intentionally contains literal control
-characters, including NUL; Git may display that source file as binary.
+escapes C0 controls. The Unicode helper uses Etas scalar escapes in source.
 
 `make_number(raw)` does not validate JSON number syntax. Constructors do not
 comprehensively validate arbitrary manually built documents, child IDs or
@@ -66,8 +64,8 @@ From the repository root, using a compatible release CLI:
 export ETAS=/path/to/etas
 export ETAS_HOST_MEMORY=memory
 printf '%s' '{"amount":12.5,"evidence":[null,true]}' \
-  | "$ETAS" run packages/edk-json --allow-effects --format text --args smoke
-"$ETAS" run packages/edk-json --allow-effects --format text --args reader-json \
+  | "$ETAS" run packages/edk-json --allow-effects --quiet --format text --args smoke
+"$ETAS" run packages/edk-json --allow-effects --quiet --format text --args reader-json \
   < /path/to/tatqa_dataset_dev.json > reader-dev.jsonl
 ```
 

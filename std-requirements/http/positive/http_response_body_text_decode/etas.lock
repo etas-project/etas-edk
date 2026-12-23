@@ -1,11 +1,11 @@
 version = 1
-manifest_fingerprint = "etas-lock-input:v1|package=std-req-http-response-body-text-decode|version=0.1.0|edition=2026|dependency:std:version=0.1"
+manifest_fingerprint = "etas-lock-input:v1|package=std-req-http-response-body-text-decode|version=0.1.0|edition=2026|dependency:std:version=0.16"
 
 [[package]]
 name = "std"
-version = "0.1.0"
+version = "0.16.0"
 source = "builtin"
-checksum = "builtin:std"
+checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
 dependencies = []
 import_root = "std"
-metadata_fingerprint = "builtin:std"
+metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"

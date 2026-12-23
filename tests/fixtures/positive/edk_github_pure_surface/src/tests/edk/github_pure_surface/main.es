@@ -16,7 +16,7 @@ flow must_repo(result: Result<GitHubRepoRef, GitHubError>) -> GitHubRepoRef ![Er
             return repo;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -38,7 +38,7 @@ flow must_branch(result: Result<BranchRef, GitHubError>) -> BranchRef ![Error<Gi
             return branch;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -60,7 +60,7 @@ flow must_pr(result: Result<PullRequestRef<GitHubRepoRef, BranchRef, BranchRef>,
             return pr;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -82,7 +82,7 @@ flow must_rest_path(result: Result<GitHubRestPath, GitHubError>) -> GitHubRestPa
             return path;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -104,7 +104,7 @@ flow must_review_path(result: Result<ReviewPath, GitHubError>) -> ReviewPath ![E
             return path;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -126,7 +126,7 @@ flow must_review(result: Result<ReviewComment<ReviewPath>, GitHubError>) -> Revi
             return comment;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -148,7 +148,7 @@ flow must_query(result: Result<GitHubQuery<GitHubRestPath>, GitHubError>) -> Git
             return value;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }
@@ -170,7 +170,7 @@ flow must_request(result: Result<RestRequestSpec<GitHubRestPath>, GitHubError>) 
             return value;
         }
         Err(error) => {
-            return perform Error<GitHubError>.raise(error);
+            return perform Error::raise<GitHubError>(error);
         }
     }
 }

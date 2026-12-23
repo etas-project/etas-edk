@@ -1,6 +1,7 @@
 module edk.docs.types;
 
 import edk.workspace.types.WorkspaceRootPath;
+import std.security.trust.Untrusted;
 
 public alias DocumentFormat = {
     name: string,
@@ -35,8 +36,7 @@ public alias MarkdownDocument = {
 };
 
 public alias HtmlDocument = {
-    html: Sanitized<string>,
-    sanitized_text: string,
+    html: Untrusted<string>,
     ast: DocumentAst,
 };
 

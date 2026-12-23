@@ -26,11 +26,11 @@ flow check_db_readonly_boundary() -> i32 ![] {
 }
 
 flow check_workspace_http_boundary() -> i32 ![] {
-    if workspace_path("../secret.txt").ok { return 0; }
-    if workspace_path("/tmp/secret.txt").ok { return 0; }
-    if workspace_path("src\\secret.txt").ok { return 0; }
-    if workspace_path("C:temp/secret.txt").ok { return 0; }
-    if workspace_path("src\tsecret.txt").ok { return 0; }
+    if workspace_path("../secret.txt").is_ok() { return 0; }
+    if workspace_path("/tmp/secret.txt").is_ok() { return 0; }
+    if workspace_path("src\\secret.txt").is_ok() { return 0; }
+    if workspace_path("C:temp/secret.txt").is_ok() { return 0; }
+    if workspace_path("src\tsecret.txt").is_ok() { return 0; }
     if !is_supported_method("GET") { return 0; }
     if !is_supported_method("patch") { return 0; }
     if is_supported_method("TRACE") { return 0; }

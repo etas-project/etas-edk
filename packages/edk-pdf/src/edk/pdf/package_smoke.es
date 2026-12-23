@@ -43,13 +43,13 @@ flow main(args: Array<string>) -> i32 ![] {
     let duplicate_page_document = pdf_document(path, pdf_metadata("Sample", "", 2, false), [good_page, good_page], [good_outline]);
     let missing_outline_page_document = pdf_document(path, pdf_metadata("Sample", "", 1, false), [good_page], [outline_entry("Missing", 2, 1)]);
     let bad_metadata_document = pdf_document(path, pdf_metadata("Sample\nInjected", "", 1, false), [good_page], [good_outline]);
-    let valid_citation = CitationRef { key = "manual-0", page = 1, text = "Body" };
-    let invalid_citation = CitationRef { key = "", page = 2, text = "" };
-    let unsafe_citation = CitationRef { key = "manual/0", page = 1, text = "Body" };
-    let tab_citation = CitationRef { key = "manual\t0", page = 1, text = "Body" };
+    let valid_citation = { key = "manual-0", page = 1, text = "Body" };
+    let invalid_citation = { key = "", page = 2, text = "" };
+    let unsafe_citation = { key = "manual/0", page = 1, text = "Body" };
+    let tab_citation = { key = "manual\t0", page = 1, text = "Body" };
     let duplicate_citations: Array<CitationRef> = [
-        CitationRef { key = "span-0", page = 1, text = "Body" },
-        CitationRef { key = "span-0", page = 1, text = "Again" },
+        { key = "span-0", page = 1, text = "Body" },
+        { key = "span-0", page = 1, text = "Again" },
     ];
     let bad_citations: Array<CitationRef> = [
         invalid_citation,

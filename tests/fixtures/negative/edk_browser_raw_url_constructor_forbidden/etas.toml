@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-browser-raw-url-cons
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 edk_browser = { path = "../../../../packages/edk-browser", import = "edk.browser" }
 
 [[bin]]

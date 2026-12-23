@@ -1,0 +1,20 @@
+version = 1
+manifest_fingerprint = "etas-lock-input:v1|package=edk-workspace-root-not-report-path|version=0.1.0|edition=2026|dependency:edk_workspace:import=edk.workspace,path=../../../../packages/edk-workspace|dependency:std:version=0.16"
+
+[[package]]
+name = "edk-workspace"
+version = "0.2.0"
+source = "vendor+.etas/vendor/edk/workspace"
+checksum = "blake3:9c0c2a024533f5bca016f42d53abbfd0fc6fbe78ad1dda4c52998afffd04aba1"
+dependencies = ["std|std|0.16.0"]
+import_root = "edk.workspace"
+metadata_fingerprint = "blake3:88ab8de93788b28088663f42dd7e94a4f896dfddf0b35cc4e5fd9b127855d4b1"
+
+[[package]]
+name = "std"
+version = "0.16.0"
+source = "builtin"
+checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+dependencies = []
+import_root = "std"
+metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"

@@ -12,52 +12,52 @@ import edk.algorithm.scheduling.schedule_dependencies;
 import edk.algorithm.search.breadth_first_distance;
 import edk.algorithm.sort.stable_sort_i32;
 import edk.algorithm.testsupport.generators.linear_graph;
-import edk.algorithm.types.{Dependency, DirectedGraph, Edge, MatchEdge};
 
-flow main(args: Array<string>) -> i32 ![Error<IndexError>] {
+flow main(args: Array<string>) -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let sorted = stable_sort_i32([3, 1, 2]);
-    let order = toposort(DirectedGraph {
+    let order = toposort({
         nodes = 3,
         edges = [
-            Edge { from = 0, to = 1 },
-            Edge { from = 1, to = 2 },
+            { from = 0, to = 1 },
+            { from = 1, to = 2 },
         ],
     });
-    let tied_order = toposort(DirectedGraph {
+    let tied_order = toposort({
         nodes = 3,
         edges = [
-            Edge { from = 0, to = 2 },
-            Edge { from = 0, to = 1 },
+            { from = 0, to = 2 },
+            { from = 0, to = 1 },
         ],
     });
-    let cycle = toposort(DirectedGraph {
+    let cycle = toposort({
         nodes = 2,
         edges = [
-            Edge { from = 0, to = 1 },
-            Edge { from = 1, to = 0 },
+            { from = 0, to = 1 },
+            { from = 1, to = 0 },
         ],
     });
     let generated = toposort(linear_graph(3));
-    let components = scc(DirectedGraph {
+    let components = scc({
         nodes = 4,
         edges = [
-            Edge { from = 0, to = 1 },
-            Edge { from = 1, to = 0 },
-            Edge { from = 2, to = 3 },
+            { from = 0, to = 1 },
+            { from = 1, to = 0 },
+            { from = 2, to = 3 },
         ],
     });
-    let invalid_components = scc(DirectedGraph {
+    let invalid_components = scc({
         nodes = 2,
         edges = [
-            Edge { from = 0, to = 2 },
+            { from = 0, to = 2 },
         ],
     });
-    let invalid_graph = DirectedGraph {
+    let invalid_graph = {
         nodes = 1,
-        edges = [Edge { from = 0, to = 1 }],
+        edges = [{ from = 0, to = 1 }],
     };
     var invalid_component_count = 0;
-    for component in invalid_components limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for component in invalid_components {
         invalid_component_count = invalid_component_count + 1;
     }
     let heap_pop = pop_min(heap_from_values([4, 2, 9]));
@@ -70,21 +70,21 @@ flow main(args: Array<string>) -> i32 ![Error<IndexError>] {
     let schedule = schedule_dependencies(
         [30, 10, 20],
         [
-            Dependency { prerequisite = 10, dependent = 20 },
-            Dependency { prerequisite = 10, dependent = 30 },
+            { prerequisite = 10, dependent = 20 },
+            { prerequisite = 10, dependent = 30 },
         ],
     );
     let missing_task_schedule = schedule_dependencies(
         [10],
         [
-            Dependency { prerequisite = 10, dependent = 20 },
+            { prerequisite = 10, dependent = 20 },
         ],
     );
     let duplicate_task_schedule = schedule_dependencies([10, 10], []);
     let rematched = greedy_maximum_matching([
-        MatchEdge { left = 0, right = 0 },
-        MatchEdge { left = 1, right = 0 },
-        MatchEdge { left = 0, right = 1 },
+        { left = 0, right = 0 },
+        { left = 1, right = 0 },
+        { left = 0, right = 1 },
     ]);
     let delete_diff = diff_i32([1, 2, 3], [1, 3]);
     let insert_diff = diff_i32([1, 3], [1, 2, 3]);

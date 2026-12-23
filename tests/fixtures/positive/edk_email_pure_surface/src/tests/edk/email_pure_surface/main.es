@@ -17,7 +17,7 @@ flow must_address(result: Result<EmailAddress, AddressError>) -> EmailAddress ![
             return address;
         }
         Err(error) => {
-            return perform Error<AddressError>.raise(error);
+            return perform Error::raise<AddressError>(error);
         }
     }
 }
@@ -39,7 +39,7 @@ flow must_header(result: Result<UserEmailHeader, EmailError>) -> UserEmailHeader
             return item;
         }
         Err(error) => {
-            return perform Error<EmailError>.raise(error);
+            return perform Error::raise<EmailError>(error);
         }
     }
 }
@@ -61,7 +61,7 @@ flow must_account(result: Result<EmailAccount, EmailError>) -> EmailAccount ![Er
             return account;
         }
         Err(error) => {
-            return perform Error<EmailError>.raise(error);
+            return perform Error::raise<EmailError>(error);
         }
     }
 }
@@ -83,7 +83,7 @@ flow must_provider(result: Result<ProviderEndpoint, EmailError>) -> ProviderEndp
             return endpoint;
         }
         Err(error) => {
-            return perform Error<EmailError>.raise(error);
+            return perform Error::raise<EmailError>(error);
         }
     }
 }
@@ -105,7 +105,7 @@ flow must_smtp(result: Result<TlsSmtpEndpoint, SmtpError>) -> TlsSmtpEndpoint ![
             return endpoint;
         }
         Err(error) => {
-            return perform Error<SmtpError>.raise(error);
+            return perform Error::raise<SmtpError>(error);
         }
     }
 }

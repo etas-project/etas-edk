@@ -1,6 +1,6 @@
 module edk.github.repo;
 
-import std.text.{contains, join, split, starts_with, trim};
+import std.text.{contains, ends_with, join, split, starts_with, trim};
 import edk.github.effects.EdkGitHub;
 import edk.github.errors.GitHubError;
 import edk.github.types.{GitHubQuery, GitHubRepoRef, GitHubRepoSpec, GitHubRestPath, GitHubRestPathSpec, GitHubRestRoute, GitHubResult, GitHubTarget, RateLimitState};
@@ -21,7 +21,7 @@ flow raw_github_repo(owner: string, name: string, api_host: string) -> GitHubRep
 }
 
 flow raw_github_repo_ref(repo: GitHubRepoSpec) -> GitHubRepoRef ![] {
-    return GitHubRepoRef(repo);
+    return GitHubRepoRef { owner = repo.owner, name = repo.name, api_host = repo.api_host };
 }
 
 public flow github_repo(owner: string, name: string) -> Result<GitHubRepoRef, GitHubError> ![] {
@@ -37,7 +37,7 @@ public flow github_enterprise_repo(owner: string, name: string, api_host: string
 }
 
 public flow github_repo_value(repo: GitHubRepoRef) -> GitHubRepoSpec ![] {
-    return repo;
+    return { owner = repo.owner, name = repo.name, api_host = repo.api_host };
 }
 
 flow raw_rest_path(value: string) -> GitHubRestPathSpec ![] {
@@ -47,7 +47,7 @@ flow raw_rest_path(value: string) -> GitHubRestPathSpec ![] {
 }
 
 flow raw_rest_path_ref(path: GitHubRestPathSpec) -> GitHubRestPath ![] {
-    return GitHubRestPath(path);
+    return GitHubRestPath { value = path.value };
 }
 
 public flow rest_path(value: string) -> Result<GitHubRestPath, GitHubError> ![] {
@@ -59,28 +59,13 @@ public flow rest_path(value: string) -> Result<GitHubRestPath, GitHubError> ![] 
 }
 
 public flow rest_path_value(path: GitHubRestPath) -> string ![] {
-    let value: GitHubRestPathSpec = path;
-    return value.value;
+    return path.value;
 }
 
 public flow repo_path(repo: GitHubRepoRef) -> GitHubRestPath ![] {
     let value = github_repo_value(repo);
     let parts: Array<string> = ["repos", value.owner, value.name];
     return raw_rest_path_ref(raw_rest_path(join(parts, "/")));
-}
-
-flow ends_with_text(value: string, suffix: string) -> bool ![] {
-    if suffix == "" {
-        return true;
-    }
-    if !contains(value, suffix) {
-        return false;
-    }
-    var last = value;
-    for part in split(value, suffix) limit Iterations(65536) {
-        last = part;
-    }
-    return last == "";
 }
 
 public flow is_safe_path_segment(value: string) -> bool ![] {
@@ -102,12 +87,12 @@ public flow is_safe_path_segment(value: string) -> bool ![] {
 flow is_safe_host_label(label: string) -> bool ![] {
     return label != ""
         && !starts_with(label, "-")
-        && !ends_with_text(label, "-");
+        && !ends_with(label, "-");
 }
 
 flow is_safe_api_host(host: string) -> bool ![] {
     let value = trim(host);
-    if value == "" || starts_with(value, ".") || ends_with_text(value, ".") {
+    if value == "" || starts_with(value, ".") || ends_with(value, ".") {
         return false;
     }
     if contains(value, " ")
@@ -124,7 +109,7 @@ flow is_safe_api_host(host: string) -> bool ![] {
     {
         return false;
     }
-    for label in split(value, ".") limit Iterations(128) {
+    for label in split(value, ".") {
         if !is_safe_host_label(label) {
             return false;
         }
@@ -164,8 +149,7 @@ public flow is_valid_query<P ~ GitHubRestRoute>(query: GitHubQuery<P>) -> bool !
 }
 
 public flow is_valid_rest_path(path: GitHubRestPath) -> bool ![] {
-    let value: GitHubRestPathSpec = path;
-    return is_valid_rest_path_spec(value);
+    return is_safe_repo_path(rest_path_value(path));
 }
 
 public flow is_valid_rest_path_spec(path: GitHubRestPathSpec) -> bool ![] {
@@ -186,7 +170,7 @@ public flow is_safe_repo_path(path: string) -> bool ![] {
     if contains(value, "\n") || contains(value, "\r") || contains(value, "\t") {
         return false;
     }
-    for part in split(value, "/") limit Iterations(128) {
+    for part in split(value, "/") {
         if part == ".." {
             return false;
         }
@@ -223,6 +207,6 @@ public flow empty_result<R ~ GitHubTarget>(repo: R, kind: string) -> GitHubResul
     return github_result(repo, kind, "", empty_rate_limit());
 }
 
-public flow read<R ~ GitHubTarget>(repo: R, query: GitHubQuery<GitHubRestPath>) -> GitHubResult<R> ![EdkGitHub.read<R>, Secret.read, Error<GitHubError>] {
-    return perform EdkGitHub.read(repo, query);
+public flow read<R ~ GitHubTarget>(repo: R, query: GitHubQuery<GitHubRestPath>) -> GitHubResult<R> ![EdkGitHub::read<R>, Secret::read, Error<GitHubError>] {
+    return perform EdkGitHub::read<R>(repo, query);
 }

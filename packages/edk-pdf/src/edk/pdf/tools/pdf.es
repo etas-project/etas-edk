@@ -8,10 +8,10 @@ import edk.pdf.types.{CitationRef, PdfDocument};
 import edk.workspace.effects.EdkWorkspace;
 import edk.workspace.types.WorkspaceRootPath;
 
-public tool extract_pdf_text(path: WorkspaceRootPath) -> PdfDocument ![EdkPdf.read, EdkWorkspace.read, Error<PdfError>] {
+public tool extract_pdf_text(path: WorkspaceRootPath) -> PdfDocument ![EdkPdf::read, EdkWorkspace::read, Error<PdfError>] {
     return extract_text_flow(path);
 }
 
-public tool pdf_citations(path: WorkspaceRootPath) -> Array<CitationRef> ![EdkPdf.read, EdkWorkspace.read, Error<PdfError>] {
+public tool pdf_citations(path: WorkspaceRootPath) -> Array<CitationRef> ![EdkPdf::read, EdkWorkspace::read, Error<PdfError>] {
     return citations_flow(path);
 }

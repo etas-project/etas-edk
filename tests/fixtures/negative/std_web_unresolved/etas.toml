@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/std-web-unresolved-negat
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "std-web-unresolved-negative"

@@ -1,16 +1,16 @@
 [package]
 name = "edk-workspace"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2026"
 license = "MIT OR Apache-2.0"
-description = "Official EDK workspace package skeleton"
+description = "Official EDK workspace package"
 repository = "https://github.com/etas-project/etas-edk"
 
 [source]
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "edk-workspace-smoke"

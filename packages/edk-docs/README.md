@@ -1,6 +1,6 @@
 # edk-docs
 
-Initial source modules:
+Source modules
 
 - `edk.docs.effects`
 - `edk.docs.types`
@@ -16,7 +16,7 @@ Initial source modules:
 - `edk.docs.tools.convert`
 
 `convert.convert`, `markdown_to_html`, and `html_to_text` expose the
-package-owned `EdkDocs.convert` action boundary. No default document conversion
+package-owned `EdkDocs::convert` action boundary. No default document conversion
 handler is published in this slice.
 
 The pure/mock surface covers document format constructors, conversion options,
@@ -34,20 +34,16 @@ entity-encoded markup, script/iframe/object/embed tags, URI schemes such as
 `extract_markdown_summary` and `sanitize_html` tool delegation is covered by
 source fixtures rather than by the executable package smoke entry, because
 tools are model-callable boundaries and are not ordinary runtime call targets.
-`HtmlDocument` carries both an opaque `Sanitized<string>` value and the
-corresponding sanitized text used by action-backed conversion inputs; EDK does
-not unwrap `Sanitized` as an ordinary string.
-The HTML sanitizer does not pretend to structurally rewrite HTML; without a
-parser/rewriter substrate it only preserves plain text and returns an empty
-sanitized document when markup or unsafe markers are detected. `convert_document`
-is not part of the pure surface because it exposes `EdkDocs.convert`.
+`HtmlDocument.html` carries an `Untrusted<string>`. Use `html_document` or
+`html_with_ast` to wrap text from callers and document converters. Plain-text
+filtering preserves this trust level. To obtain `Sanitized<string>`, call
+`edk.docs.html.sanitize_with` with an explicit `SanitizationStrategy` supplied by
+a trusted binding. Failures propagate as `Error<SecurityError>`.
+The pure filter preserves plain text and returns an empty document when it
+detects markup or unsafe markers. `convert_document` requests `EdkDocs::convert`.
 
-Package-mode verification now passes with `etas pkg update .`, `etas pkg lock
-.`, `etas check --all .`, and `etas run .`. This verifies the source package
-and pure package smoke flow; it does not publish a native DOCX/PDF converter,
-byte/text codec shortcut, or file runtime handler.
+Run `etas pkg update .`, `etas check --all .` and `etas run .` from this
+directory to verify the source package and its pure smoke flow.
 
-File conversion remains pending because byte/text codecs and package metadata
-for path-scoped `EdkWorkspace.read/write` are not yet available through the EDK
-source surface. PDF inputs must continue through `edk-pdf`; this package does
-not duplicate PDF parsing.
+The package operates on document values. File access requires separate
+workspace actions. PDF extraction requires a handler for `edk-pdf`.

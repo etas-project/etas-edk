@@ -2,10 +2,9 @@ module edk.web.fetch;
 
 import std.security.trust.Untrusted;
 import std.text.{contains, trim};
-import edk.http.types.{HttpResponse, Url};
 import edk.web.effects.EdkWeb;
 import edk.web.errors.FetchError;
-import edk.web.types.{WebFetchOptions, WebPage};
+import edk.web.types.{HttpResponse, Url, WebFetchOptions, WebPage};
 
 public flow default_fetch_options() -> WebFetchOptions ![] {
     return WebFetchOptions {
@@ -34,7 +33,7 @@ public flow is_valid_fetch_options(options: WebFetchOptions) -> bool ![] {
 
 public flow page_from_http(url: Url, response: HttpResponse) -> Untrusted<WebPage> ![] {
     let links: Array<Url> = [];
-    let page = WebPage {
+    let page: WebPage = {
         url = url,
         status = response.status,
         media_type = response.body.media_type,
@@ -42,9 +41,9 @@ public flow page_from_http(url: Url, response: HttpResponse) -> Untrusted<WebPag
         body = response.body.text,
         links = links,
     };
-    return Untrusted(page);
+    return Untrusted { value = page };
 }
 
-public flow fetch(url: Url) -> Untrusted<WebPage> ![EdkWeb.fetch, Error<FetchError>] {
-    return perform EdkWeb.fetch(url);
+public flow fetch(url: Url) -> Untrusted<WebPage> ![EdkWeb::fetch, Error<FetchError>] {
+    return perform EdkWeb::fetch(url);
 }

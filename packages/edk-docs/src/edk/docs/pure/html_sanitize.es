@@ -1,7 +1,7 @@
 module edk.docs.pure.html_sanitize;
 
 import std.text.{contains, lowercase};
-import edk.docs.html.{sanitization_report, trusted_html_document};
+import edk.docs.html.{html_document, sanitization_report};
 import edk.docs.types.{HtmlDocument, SanitizationReport};
 
 public flow needs_sanitization(html: string) -> bool ![] {
@@ -43,9 +43,9 @@ public flow count_sanitization_findings(html: string) -> i32 ![] {
 
 public flow sanitize(html: string) -> HtmlDocument ![] {
     if needs_sanitization(html) {
-        return trusted_html_document("");
+        return html_document("");
     }
-    return trusted_html_document(html);
+    return html_document(html);
 }
 
 public flow report(html: string) -> SanitizationReport ![] {

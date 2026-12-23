@@ -42,7 +42,7 @@ public flow with_idempotency_key(draft: IssueDraft, key: string) -> IssueDraft !
 
 public flow count_labels(draft: IssueDraft) -> i32 ![] {
     var total = 0;
-    for label in draft.labels limit Iterations(65536) {
+    for label in draft.labels {
         total = total + 1;
     }
     return total;
@@ -77,7 +77,7 @@ public flow is_valid_issue_draft(draft: IssueDraft) -> bool ![] {
     {
         return false;
     }
-    for label in draft.labels limit Iterations(65536) {
+    for label in draft.labels {
         if !is_valid_label(label) {
             return false;
         }
@@ -86,12 +86,12 @@ public flow is_valid_issue_draft(draft: IssueDraft) -> bool ![] {
 }
 
 flow raise_github_error(error: GitHubError) -> never ![Error<GitHubError>] {
-    return perform Error<GitHubError>.raise(error);
+    return perform Error<GitHubError>::raise(error);
 }
 
-public flow create_issue<R ~ GitHubTarget>(repo: R, draft: IssueDraft) -> IssueRef<R> ![EdkGitHub.issue_create<R>, Secret.read, Error<GitHubError>] {
+public flow create_issue<R ~ GitHubTarget>(repo: R, draft: IssueDraft) -> IssueRef<R> ![EdkGitHub::issue_create<R>, Secret::read, Error<GitHubError>] {
     if !is_valid_issue_draft(draft) {
         return raise_github_error(github_error("invalid_issue_draft", "invalid GitHub issue draft"));
     }
-    return perform EdkGitHub.issue_create(repo, draft);
+    return perform EdkGitHub::issue_create<R>(repo, draft);
 }

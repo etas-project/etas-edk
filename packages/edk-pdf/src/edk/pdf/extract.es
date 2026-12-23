@@ -27,6 +27,6 @@ public flow is_valid_metadata_text(value: string) -> bool ![] {
         && !contains(normalized, "\r");
 }
 
-public flow extract_text(path: WorkspaceRootPath) -> PdfDocument ![EdkPdf.read, EdkWorkspace.read, Error<PdfError>] {
-    return perform EdkPdf.read(path);
+public flow extract_text(path: WorkspaceRootPath) -> PdfDocument ![EdkPdf::read, EdkWorkspace::read, Error<PdfError>] {
+    return perform EdkPdf::read(path);
 }

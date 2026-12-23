@@ -7,7 +7,7 @@ import edk.email.types.{EmailHeaderName, EmailHeaderValue, UserEmailHeader};
 flow checked_header_name(value: string) -> EmailHeaderName ![Error<EmailError>] {
     return match header_name(value) {
         Ok(name) => name,
-        Err(error) => perform Error<EmailError>.raise(error),
+        Err(error) => perform Error::raise<EmailError>(error),
     };
 }
 

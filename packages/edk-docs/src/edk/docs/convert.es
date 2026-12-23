@@ -2,7 +2,7 @@ module edk.docs.convert;
 
 import edk.docs.effects.EdkDocs;
 import edk.docs.errors.DocsError;
-import edk.docs.html.trusted_html_with_ast;
+import edk.docs.html.html_with_ast;
 import edk.docs.types.{ConversionOptions, DocumentFormat, DocumentInput, DocumentOutput, HtmlDocument, MarkdownDocument, PlainTextDocument};
 import edk.workspace.path.workspace_path;
 import edk.workspace.types.WorkspaceRootPath;
@@ -145,16 +145,16 @@ public flow is_valid_document_output(output: DocumentOutput) -> bool ![] {
     return is_valid_format(output.format);
 }
 
-public flow convert(input: DocumentInput, target: DocumentFormat) -> DocumentOutput ![EdkDocs.convert, Error<DocsError>] {
-    return perform EdkDocs.convert(input, target);
+public flow convert(input: DocumentInput, target: DocumentFormat) -> DocumentOutput ![EdkDocs::convert, Error<DocsError>] {
+    return perform EdkDocs::convert(input, target);
 }
 
-public flow markdown_to_html(doc: MarkdownDocument) -> HtmlDocument ![EdkDocs.convert, Error<DocsError>] {
+public flow markdown_to_html(doc: MarkdownDocument) -> HtmlDocument ![EdkDocs::convert, Error<DocsError>] {
     let output = convert(input_text(doc.text, markdown_format()), html_format());
-    return trusted_html_with_ast(output.text, doc.ast);
+    return html_with_ast(output.text, doc.ast);
 }
 
-public flow html_to_text(doc: HtmlDocument) -> PlainTextDocument ![EdkDocs.convert, Error<DocsError>] {
-    let output = convert(input_text(doc.sanitized_text, html_format()), plain_text_format());
+public flow html_to_text(doc: HtmlDocument) -> PlainTextDocument ![EdkDocs::convert, Error<DocsError>] {
+    let output = convert(input_text(doc.html.value, html_format()), plain_text_format());
     return PlainTextDocument { text = output.text };
 }

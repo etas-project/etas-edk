@@ -5,7 +5,8 @@ import edk.browser.types.{DomNode, DomSummary, PageSnapshot};
 
 flow count_nodes(nodes: Array<DomNode>) -> i32 ![] {
     var total = 0;
-    for node in nodes limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for node in nodes {
         total = total + 1;
     }
     return total;
@@ -23,7 +24,8 @@ public flow snapshot_contains_text(snapshot: PageSnapshot, text: string) -> bool
     if contains(snapshot.text, needle) || contains(snapshot.title, needle) {
         return true;
     }
-    for node in snapshot.nodes limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for node in snapshot.nodes {
         if contains(node.text, needle) {
             return true;
         }
@@ -33,7 +35,8 @@ public flow snapshot_contains_text(snapshot: PageSnapshot, text: string) -> bool
 
 public flow summarize(snapshot: PageSnapshot) -> DomSummary ![] {
     var parts: Array<string> = [];
-    for node in snapshot.nodes limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for node in snapshot.nodes {
         parts = parts.push(node.text);
     }
     return DomSummary {

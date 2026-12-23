@@ -1,40 +1,13 @@
 module edk.json.serializer;
 
-import std.text.{join, split};
+import std.json.{JsonValue, stringify as json_stringify};
+import std.text.join;
 import edk.json.types.JsonDocument;
 import edk.json.arena.node;
-import edk.json.unicode.{is_control, control_code, control};
 
-flow bs() -> string ![Error<IndexError>] {
-    return split("\\", "")[1];
-}
-
-flow escaped(value: string) -> string ![Error<IndexError>] {
-    var pieces: Array<string> = [];
-    for ch in split(value, "") {
-        if ch == "\"" {
-            pieces = pieces.push(bs() + "\"");
-        } else if ch == bs() {
-            pieces = pieces.push(bs() + bs());
-        } else if ch == control(8) {
-            pieces = pieces.push(bs() + "b");
-        } else if ch == control(12) {
-            pieces = pieces.push(bs() + "f");
-        } else if ch == "\n" {
-            pieces = pieces.push(bs() + "n");
-        } else if ch == "\r" {
-            pieces = pieces.push(bs() + "r");
-        } else if ch == "\t" {
-            pieces = pieces.push(bs() + "t");
-        } else if is_control(ch) {
-            let digits = split("0123456789abcdef", "");
-            let code = control_code(ch);
-            pieces = pieces.push(bs() + "u00" + digits[code / 16 + 1] + digits[code % 16 + 1]);
-        } else {
-            pieces = pieces.push(ch);
-        }
-    }
-    return join(pieces, "");
+// A string contains no non-finite numbers, so JSON encoding cannot fail.
+flow quote(value: string) -> string ![] {
+    return json_stringify(JsonValue::String(value)).unwrap();
 }
 
 flow stringify_node(document: JsonDocument, id: i32) -> string ![Error<IndexError>] {
@@ -43,7 +16,7 @@ flow stringify_node(document: JsonDocument, id: i32) -> string ![Error<IndexErro
         return item.text;
     }
     if item.kind == "string" {
-        return "\"" + escaped(item.text) + "\"";
+        return quote(item.text);
     }
     var pieces: Array<string> = [];
     if item.kind == "array" {
@@ -55,7 +28,7 @@ flow stringify_node(document: JsonDocument, id: i32) -> string ![Error<IndexErro
     if item.kind == "object" {
         for child_id in item.children {
             let child = node(document, child_id);
-            pieces = pieces.push("\"" + escaped(child.key) + "\":" + stringify_node(document, child_id));
+            pieces = pieces.push(quote(child.key) + ":" + stringify_node(document, child_id));
         }
         return "{" + join(pieces, ",") + "}";
     }

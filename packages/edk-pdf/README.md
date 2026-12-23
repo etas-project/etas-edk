@@ -1,6 +1,6 @@
 # edk-pdf
 
-Initial source modules:
+Source modules
 
 - `edk.pdf.effects`
 - `edk.pdf.types`
@@ -15,7 +15,7 @@ Initial source modules:
 - `edk.pdf.tools.pdf`
 
 `extract.extract_text` and `citation.citations` perform the package-owned
-`EdkPdf.read` action and declare the underlying `EdkWorkspace.read` requirement
+`EdkPdf::read` action and declare the underlying `EdkWorkspace::read` requirement
 in their public effect rows. No default PDF parser or renderer is published in
 this slice.
 
@@ -33,15 +33,12 @@ media-type token rejection, and text-span page-boundary validation.
 These helpers are source-level fixtures and data-model utilities; they do not
 parse native PDF bytes or render PDF graphics.
 
-The current action family form is `EdkPdf.read`. Path authority is carried by
-checked `WorkspacePath` payload evidence and workspace policy metadata rather
-than by a runtime path value in action type arguments. The gap is tracked in
-`std-requirements/substrate-gaps.md`.
+The action `EdkPdf::read` accepts a `WorkspaceRootPath` payload. Callers obtain
+one through `edk.workspace.path.workspace_path`. Handlers and host policies
+remain responsible for authorizing access to the file.
 
-Package-mode verification now passes with `etas pkg update .`, `etas pkg lock
-.`, `etas check --all .`, and `etas run .`. This verifies the source package
-and pure package smoke flow; it does not publish a native PDF parser, renderer,
-or file runtime handler.
+Run `etas pkg update .`, `etas check --all .` and `etas run .` from this
+directory to verify the source package and its pure smoke flow.
 
 `render_page` remains pending because page rendering requires font, image, and
 PDF graphics substrate. `render.es` currently contains render option builders

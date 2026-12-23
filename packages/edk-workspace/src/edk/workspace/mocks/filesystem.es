@@ -3,7 +3,7 @@ module edk.workspace.mocks.filesystem;
 import edk.workspace.types.{FileStat, WorkspaceEntry, WorkspaceRootPath};
 
 public flow file_entry(path: WorkspaceRootPath, size: i64) -> WorkspaceEntry ![] {
-    return WorkspaceEntry {
+    return {
         path = path,
         kind = "file",
         size = size,
@@ -11,7 +11,7 @@ public flow file_entry(path: WorkspaceRootPath, size: i64) -> WorkspaceEntry ![]
 }
 
 public flow directory_entry(path: WorkspaceRootPath) -> WorkspaceEntry ![] {
-    return WorkspaceEntry {
+    return {
         path = path,
         kind = "directory",
         size = 0,

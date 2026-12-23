@@ -1,6 +1,6 @@
 module edk.browser.selector;
 
-import std.text.{contains, split, starts_with, trim};
+import std.text.{contains, strip_prefix, trim};
 import edk.browser.errors.SelectorError;
 import edk.browser.types.{ClickOptions, Selector, SelectorSpec};
 
@@ -68,18 +68,6 @@ public flow is_valid_selector_spec(selector: SelectorSpec) -> bool ![] {
         && !contains(selector.value, "\r");
 }
 
-flow text_selector_value(input: string) -> string ![] {
-    var index = 0;
-    var value = "";
-    for part in split(input, "text=") limit Iterations(4) {
-        if index == 1 {
-            value = part;
-        }
-        index = index + 1;
-    }
-    return trim(value);
-}
-
 public flow parse_selector(value: string) -> Result<Selector, SelectorError> ![] {
     let input = trim(value);
     if input == "" {
@@ -88,14 +76,10 @@ public flow parse_selector(value: string) -> Result<Selector, SelectorError> ![]
     if contains(input, "\n") || contains(input, "\r") {
         return Err(selector_error(value, "unsafe selector"));
     }
-    if starts_with(input, "text=") {
-        let text_value = text_selector_value(input);
-        if text_value == "" {
-            return Err(selector_error(value, "empty text selector"));
-        }
-        return text(text_value);
-    }
-    return css(input);
+    return match strip_prefix(input, "text=") {
+        Some(remainder) => text(remainder),
+        None => css(input),
+    };
 }
 
 public flow default_click_options() -> ClickOptions ![] {

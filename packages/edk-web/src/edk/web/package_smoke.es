@@ -1,9 +1,5 @@
 module edk.web.package_smoke;
 
-import edk.http.wire.decode_response.response_from_text;
-import edk.http.errors.HttpError;
-import edk.http.types.{PublicHttpUrl, Url};
-import edk.http.url.{http, https, public_url_value};
 import edk.web.crawl.{crawl_policy, empty_crawl_result, is_valid_crawl_policy};
 import edk.web.fetch.{default_fetch_options, fetch_options, is_valid_fetch_options, page_from_http};
 import edk.web.mocks.search_index.{count_results, count_untrusted_pages, count_untrusted_results, crawl_result, filter_results, untrusted_page};
@@ -11,35 +7,25 @@ import edk.web.pure.canonical_url.{canonical, same_domain, same_origin};
 import edk.web.pure.html_extract.{extract_text, looks_like_html};
 import edk.web.pure.robots.decide;
 import edk.web.search.{is_valid_search_query, search_query, search_result, with_language};
-import edk.web.trust.{needs_sanitization, sanitize_html};
-import edk.web.types.CrawlPolicy;
+import edk.web.trust.{filter_html, needs_sanitization};
+import edk.web.types.{CrawlPolicy, HttpResponse, Url};
 
-flow raise_http_error(error: HttpError) -> never ![Error<HttpError>] {
-    return perform Error<HttpError>.raise(error);
+flow fixture_url(host: string, path: string) -> Url ![] {
+    return { scheme = "https", host = host, port = 443, path_and_query = path };
 }
 
-flow must_public_url(result: Result<PublicHttpUrl, HttpError>) -> PublicHttpUrl ![Error<HttpError>] {
-    return match result {
-        Ok(value) => value,
-        Err(error) => raise_http_error(error),
-    };
-}
-
-flow must_url(result: Result<PublicHttpUrl, HttpError>) -> Url ![Error<HttpError>] {
-    return public_url_value(must_public_url(result));
-}
-
-flow main(args: Array<string>) -> i32 ![Error<HttpError>] {
-    let url = must_url(https("example.com", "/"));
-    let child = must_url(https("example.com", "/docs"));
-    let private_page = must_url(https("example.com", "/private/page"));
-    let private_public = must_url(https("example.com", "/private/public/index.html"));
-    let external = must_url(https("other.example", "/"));
-    let insecure_same_domain = must_url(http("example.com", "/"));
+flow main(args: Array<string>) -> i32 ![] {
+    let url = fixture_url("example.com", "/");
+    let child = fixture_url("example.com", "/docs");
+    let private_page = fixture_url("example.com", "/private/page");
+    let private_public = fixture_url("example.com", "/private/public/index.html");
+    let external = fixture_url("other.example", "/");
+    let insecure_same_domain: Url = { scheme = "http", host = "example.com", port = 80, path_and_query = "/" };
     let canonical_child = canonical(child);
-    let fragment_child = Url { scheme = "https", host = "example.com", port = 443, path_and_query = "/docs?lang=en#section" };
+    let fragment_child: Url = { scheme = "https", host = "example.com", port = 443, path_and_query = "/docs?lang=en#section" };
     let canonical_fragment_child = canonical(fragment_child);
-    let fragment_without_section = must_url(https("example.com", "/docs?lang=en"));
+    let fragment_without_section = fixture_url("example.com", "/docs?lang=en");
+    let different_port: Url = { scheme = "https", host = "EXAMPLE.COM", port = 8443, path_and_query = "/" };
     let query = search_query("etas", "example", 1);
     let language_query = with_language(query, "en-US");
     let empty_query = search_query("  ", "example", 5);
@@ -56,8 +42,8 @@ flow main(args: Array<string>) -> i32 ![Error<HttpError>] {
     let large_policy = crawl_policy(1001, true);
     let no_robots_policy = CrawlPolicy { max_pages = 4, same_domain = true, obey_robots = false, max_bytes = 1048576 };
     let empty = empty_crawl_result(url);
-    let sanitized = sanitize_html(url, "plain text");
-    let unsafe = sanitize_html(url, "<script>alert(1)</script>");
+    let filtered_text = filter_html(url, "plain text");
+    let unsafe = filter_html(url, "<script>alert(1)</script>");
     let extracted = extract_text(" Etas ", " <html>Body</html> ");
     let robots_allow = decide(child, "User-agent: *\nAllow: /docs\nDisallow: /");
     let robots_deny = decide(child, "User-agent: *\nDisallow: /docs");
@@ -71,8 +57,14 @@ flow main(args: Array<string>) -> i32 ![Error<HttpError>] {
     let bad_timeout_options = fetch_options(0, 4096, "text/html");
     let bad_bytes_options = fetch_options(1000, 0, "text/html");
     let bad_accept_options = fetch_options(1000, 4096, "text/html\nx-bad: yes");
-    let decoded = response_from_text(200, "text/html", "<html>ok</html>");
-    let page = page_from_http(url, decoded.response);
+    let response: HttpResponse = {
+        status = 200,
+        headers = { entries = [] },
+        body = { media_type = "text/html", text = "<html>ok</html>", raw = "<html>ok</html>".utf8 },
+    };
+    let page = page_from_http(url, response);
+    if page.value.body != response.body.text { return 1; }
+    if page.value.status != response.status { return 1; }
     let mock_page = untrusted_page(url, 200, "text/html", "Mock", "<html>mock</html>");
     let mock_crawl = crawl_result(url, [mock_page], false, "fixture");
     let raw_results = [
@@ -103,7 +95,8 @@ flow main(args: Array<string>) -> i32 ![Error<HttpError>] {
     if is_valid_crawl_policy(large_policy) { return 1; }
     if is_valid_crawl_policy(no_robots_policy) { return 1; }
     if empty.start.host != "example.com" { return 1; }
-    if sanitized.source_url.host != "example.com" { return 1; }
+    if filtered_text.source_url.host != "example.com" { return 1; }
+    if filtered_text.html.value != "plain text" { return 1; }
     if !needs_sanitization("<a href=\"javascript:bad\">x</a>") { return 1; }
     if !needs_sanitization("JAVASCRIPT:alert(1)") { return 1; }
     if !needs_sanitization("VBSCRIPT:msgbox(1)") { return 1; }
@@ -114,6 +107,7 @@ flow main(args: Array<string>) -> i32 ![Error<HttpError>] {
     if !needs_sanitization("srcdoc=bad") { return 1; }
     if !needs_sanitization("style=background:url(javascript:bad)") { return 1; }
     if unsafe.source_url.host != "example.com" { return 1; }
+    if unsafe.html.value != "" { return 1; }
     if extracted.title != "Etas" { return 1; }
     if !looks_like_html("TEXT/HTML", "plain") { return 1; }
     if !looks_like_html("text/plain", "<!DOCTYPE html><html>") { return 1; }
@@ -123,6 +117,8 @@ flow main(args: Array<string>) -> i32 ![Error<HttpError>] {
     if !same_origin(url, child) { return 1; }
     if !same_origin(fragment_child, fragment_without_section) { return 1; }
     if same_origin(url, insecure_same_domain) { return 1; }
+    if same_origin(url, different_port) { return 1; }
+    if !same_domain(url, different_port) { return 1; }
     if !same_domain(url, child) { return 1; }
     if !same_domain(url, insecure_same_domain) { return 1; }
     if same_domain(url, external) { return 1; }

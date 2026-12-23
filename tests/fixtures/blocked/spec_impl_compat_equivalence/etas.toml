@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/spec-impl-compat-equival
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "spec-impl-compat-equivalence-blocked"

@@ -24,6 +24,6 @@ public flow validation_error(message: string) -> PatchValidation ![] {
     return { ok = false, message = message };
 }
 
-public flow apply_patch(repo: GitRepoRef, patch: Patch) -> GitWriteReceipt ![EdkGit.write, Error<GitError>] {
-    return perform EdkGit.write(repo, patch_change(patch));
+public flow apply_patch(repo: GitRepoRef, patch: Patch) -> GitWriteReceipt ![EdkGit::write, Error<GitError>] {
+    return perform EdkGit::write(repo, patch_change(patch));
 }

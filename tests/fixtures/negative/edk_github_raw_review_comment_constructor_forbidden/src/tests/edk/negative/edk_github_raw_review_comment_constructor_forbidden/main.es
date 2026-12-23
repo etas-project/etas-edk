@@ -7,7 +7,7 @@ import edk.github.types.{ReviewComment, ReviewCommentSpec, ReviewPath};
 flow checked_review_path(value: string) -> ReviewPath ![Error<GitHubError>] {
     return match review_path(value) {
         Ok(path) => path,
-        Err(error) => perform Error<GitHubError>.raise(error),
+        Err(error) => perform Error::raise<GitHubError>(error),
     };
 }
 

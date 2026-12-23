@@ -15,7 +15,8 @@ public flow valid_directed_graph(graph: DirectedGraph) -> bool ![] {
     if graph.nodes < 0 {
         return false;
     }
-    for edge in graph.edges limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for edge in graph.edges {
         if !valid_edge(graph.nodes, edge) {
             return false;
         }
@@ -29,7 +30,8 @@ public flow outgoing(graph: DirectedGraph, node: NodeId) -> Array<NodeId> ![] {
     }
 
     var out: Array<NodeId> = [];
-    for edge in graph.edges limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for edge in graph.edges {
         if valid_edge(graph.nodes, edge) && edge.from == node {
             out = out.push(edge.to);
         }
@@ -37,7 +39,7 @@ public flow outgoing(graph: DirectedGraph, node: NodeId) -> Array<NodeId> ![] {
     return out;
 }
 
-flow reachable(graph: DirectedGraph, start: NodeId, goal: NodeId) -> bool ![Error<IndexError>] {
+flow reachable(graph: DirectedGraph, start: NodeId, goal: NodeId) -> bool ![Error<IndexError>, Error<BudgetExceeded>] {
     if !valid_node(graph.nodes, start) || !valid_node(graph.nodes, goal) {
         return false;
     }
@@ -50,10 +52,12 @@ flow reachable(graph: DirectedGraph, start: NodeId, goal: NodeId) -> bool ![Erro
     visited[start] = true;
     var head = 0;
 
-    while head < count_i32(queue) limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while head < count_i32(queue) {
         let current = queue[head];
         head = head + 1;
-        for edge in graph.edges limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        for edge in graph.edges {
             if valid_edge(graph.nodes, edge) && edge.from == current {
                 if edge.to == goal {
                     return true;
@@ -68,7 +72,7 @@ flow reachable(graph: DirectedGraph, start: NodeId, goal: NodeId) -> bool ![Erro
     return false;
 }
 
-public flow scc(graph: DirectedGraph) -> Array<Scc> ![Error<IndexError>] {
+public flow scc(graph: DirectedGraph) -> Array<Scc> ![Error<IndexError>, Error<BudgetExceeded>] {
     var components: Array<Scc> = [];
     if !valid_directed_graph(graph) {
         return components;
@@ -76,41 +80,46 @@ public flow scc(graph: DirectedGraph) -> Array<Scc> ![Error<IndexError>] {
 
     var assigned = repeat_bool(false, graph.nodes);
     var node = 0;
-    while node < graph.nodes limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while node < graph.nodes {
         if !assigned[node] {
             var component: Array<NodeId> = [];
             var member = 0;
-            while member < graph.nodes limit Iterations(65536) {
+            @limits([Iterations(65536)])
+            while member < graph.nodes {
                 if !assigned[member] && reachable(graph, node, member) && reachable(graph, member, node) {
                     component = component.push(member);
                     assigned[member] = true;
                 }
                 member = member + 1;
             }
-            components = components.push(Scc { nodes = component });
+            components = components.push({ nodes = component });
         }
         node = node + 1;
     }
     return components;
 }
 
-public flow toposort(graph: DirectedGraph) -> TopologicalOrder ![Error<IndexError>] {
+public flow toposort(graph: DirectedGraph) -> TopologicalOrder ![Error<IndexError>, Error<BudgetExceeded>] {
     var indegree = repeat_i32(0, graph.nodes);
-    for edge in graph.edges limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for edge in graph.edges {
         if valid_edge(graph.nodes, edge) {
             indegree[edge.to] = indegree[edge.to] + 1;
         } else {
-            return TopologicalOrder { nodes = repeat_i32(0, 0), acyclic = false };
+            return { nodes = repeat_i32(0, 0), acyclic = false };
         }
     }
 
     var order: Array<NodeId> = [];
     var emitted = repeat_bool(false, graph.nodes);
     var visited = 0;
-    while visited < graph.nodes limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while visited < graph.nodes {
         var current = -1;
         var node = 0;
-        while node < graph.nodes limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        while node < graph.nodes {
             if !emitted[node] && indegree[node] == 0 && current == -1 {
                 current = node;
             }
@@ -118,36 +127,38 @@ public flow toposort(graph: DirectedGraph) -> TopologicalOrder ![Error<IndexErro
         }
 
         if current == -1 {
-            return TopologicalOrder { nodes = order, acyclic = false };
+            return { nodes = order, acyclic = false };
         }
 
         emitted[current] = true;
         order = order.push(current);
         visited = visited + 1;
 
-        for edge in graph.edges limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        for edge in graph.edges {
             if edge.from == current {
                 indegree[edge.to] = indegree[edge.to] - 1;
             }
         }
     }
 
-    return TopologicalOrder { nodes = order, acyclic = true };
+    return { nodes = order, acyclic = true };
 }
 
 public flow shortest_path(graph: WeightedGraph, start: NodeId, goal: NodeId) -> Path
-    ![Error<IndexError>]
+    ![Error<IndexError>, Error<BudgetExceeded>]
 {
     if !valid_node(graph.nodes, start) || !valid_node(graph.nodes, goal) {
-        return Path { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_graph" };
+        return { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_graph" };
     }
 
-    for edge in graph.edges limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for edge in graph.edges {
         if !valid_node(graph.nodes, edge.from) || !valid_node(graph.nodes, edge.to) {
-            return Path { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_graph" };
+            return { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_graph" };
         }
         if edge.weight < 0 {
-            return Path { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_weight" };
+            return { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_weight" };
         }
     }
 
@@ -157,10 +168,12 @@ public flow shortest_path(graph: WeightedGraph, start: NodeId, goal: NodeId) -> 
     dist[start] = 0;
 
     var step = 0;
-    while step < graph.nodes limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while step < graph.nodes {
         var current = -1;
         var node = 0;
-        while node < graph.nodes limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        while node < graph.nodes {
             if !visited[node] && (current == -1 || dist[node] < dist[current]) {
                 current = node;
             }
@@ -173,11 +186,12 @@ public flow shortest_path(graph: WeightedGraph, start: NodeId, goal: NodeId) -> 
 
         visited[current] = true;
 
-        for edge in graph.edges limit Iterations(65536) {
+        @limits([Iterations(65536)])
+        for edge in graph.edges {
             if edge.from == current {
                 if dist[current] != 1000000000 {
                     if dist[current] > 1000000000 - edge.weight {
-                        return Path { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_weight" };
+                        return { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "invalid_weight" };
                     }
                     let candidate = dist[current] + edge.weight;
                     if candidate < dist[edge.to] {
@@ -192,17 +206,18 @@ public flow shortest_path(graph: WeightedGraph, start: NodeId, goal: NodeId) -> 
     }
 
     if dist[goal] == 1000000000 {
-        return Path { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "no_path" };
+        return { nodes = repeat_i32(0, 0), cost = -1, found = false, status = "no_path" };
     }
 
     var reversed: Array<NodeId> = [];
     var cursor = goal;
-    while cursor != -1 limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    while cursor != -1 {
         reversed = reversed.push(cursor);
         cursor = parent[cursor];
     }
 
-    return Path {
+    return {
         nodes = reverse_i32(reversed),
         cost = dist[goal],
         found = true,

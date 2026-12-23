@@ -1,20 +1,8 @@
 Reusable EDK allow/require policy templates are blocked until package metadata
 can export package-defined action families and runtime payload predicates.
 
-Safe deny-only templates are source-present under each integration package's
-`policies/` module. They do not grant authority and do not register handlers.
-
-Source-local HTTP policy fixtures cover the static action family. Exact
-method/host policy matching is blocked on runtime payload inspection:
-
-- `std-requirements/http/positive/scoped_policy_allow_get` accepts
-  `EdkHttp.request`;
-- `std-requirements/http/negative/scoped_policy_deny_post` rejects
-  `EdkHttp.request`.
-- `std-requirements/http/positive/root_wrapper_exact_policy_scope/probe.es`
-  is the package-local target probe for exact
-  `EdkHttp.request` coverage over root
-  `edk.http.get(...)` and direct `edk.http.api.get(...)`.
+Method and host checks require runtime payload inspection. The old GET and
+POST policy manifests had no source and provided no executable coverage.
 
 Root `edk.http.get/post/...` wrapper calls now route through the single public
 `request(req)` execution path. Direct `edk.http.api.get/post/...` calls use the

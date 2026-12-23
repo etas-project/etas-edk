@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-contract-boundaries"
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 edk_db = { path = "../../../../packages/edk-db", import = "edk.db" }
 edk_github = { path = "../../../../packages/edk-github", import = "edk.github" }
 edk_http = { path = "../../../../packages/edk-http", import = "edk.http" }

@@ -8,11 +8,11 @@ import edk.http.errors.HttpError;
 import edk.http.policy.EdkHttp;
 import edk.http.types.{HttpResponse, RequestBody};
 
-flow call_get() -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+flow call_get() -> HttpResponse ![EdkHttp::request, Error<HttpError>] {
     return get("https://example.com/status", default_options());
 }
 
-flow call_post() -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+flow call_post() -> HttpResponse ![EdkHttp::request, Error<HttpError>] {
     let body = RequestBody {
         media_type = "text/plain",
         raw = utf8_encode("payload"),
@@ -26,11 +26,11 @@ flow call_post() -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
     );
 }
 
-flow call_api_get() -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+flow call_api_get() -> HttpResponse ![EdkHttp::request, Error<HttpError>] {
     return api_get("https://example.com/status", default_options());
 }
 
-flow call_api_post() -> HttpResponse ![EdkHttp.request, Error<HttpError>] {
+flow call_api_post() -> HttpResponse ![EdkHttp::request, Error<HttpError>] {
     let body = RequestBody {
         media_type = "text/plain",
         raw = utf8_encode("payload"),

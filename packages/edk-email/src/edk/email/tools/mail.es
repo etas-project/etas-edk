@@ -10,11 +10,11 @@ public tool draft_email<A ~ DeliverableAddress>(to: A, subject: string, body: st
     return draft_to_one(to, subject, body);
 }
 
-public tool send_email<A ~ DeliverableAddress>(account: EmailAccount, draft: EmailDraft<A>) -> EmailReceipt ![EdkEmail.send<A>, Error<EmailError>] {
+public tool send_email<A ~ DeliverableAddress>(account: EmailAccount, draft: EmailDraft<A>) -> EmailReceipt ![EdkEmail::send<A>, Error<EmailError>] {
     return send(account, draft);
 }
 
-public tool search_mailbox(account: EmailAccount, mailbox: string, search: string, limit: i32) -> Array<EmailMessage> ![EdkEmail.read, Error<EmailError>] {
+public tool search_mailbox(account: EmailAccount, mailbox: string, search: string, limit: i32) -> Array<EmailMessage> ![EdkEmail::read, Error<EmailError>] {
     let query: EmailQuery = mailbox_query(mailbox, search, limit);
     return read(account, query);
 }

@@ -12,14 +12,14 @@ import edk.http.url.{https, parse_public_url};
 flow checked_public_url(value: string) -> PublicHttpUrl ![Error<HttpError>] {
     return match parse_public_url(value) {
         Ok(url) => url,
-        Err(error) => perform Error<HttpError>.raise(error),
+        Err(error) => perform Error<HttpError>::raise(error),
     };
 }
 
 flow checked_url(result: Result<PublicHttpUrl, HttpError>) -> PublicHttpUrl ![Error<HttpError>] {
     return match result {
         Ok(url) => url,
-        Err(error) => perform Error<HttpError>.raise(error),
+        Err(error) => perform Error<HttpError>::raise(error),
     };
 }
 

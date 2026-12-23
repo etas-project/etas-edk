@@ -6,7 +6,7 @@ import edk.workspace.types.WorkspaceRootPath;
 import std.text.{contains, lowercase, split, starts_with, trim};
 
 public flow text_span(page: i32, text: string, x: i32, y: i32, width: i32, height: i32) -> PdfTextSpan ![] {
-    return PdfTextSpan {
+    return {
         page = page,
         text = text,
         x = x,
@@ -17,7 +17,7 @@ public flow text_span(page: i32, text: string, x: i32, y: i32, width: i32, heigh
 }
 
 public flow image_ref(id: string, page: i32, media_type: string) -> PdfImageRef ![] {
-    return PdfImageRef {
+    return {
         id = trim(id),
         page = page,
         media_type = media_type,
@@ -25,7 +25,7 @@ public flow image_ref(id: string, page: i32, media_type: string) -> PdfImageRef 
 }
 
 public flow pdf_page(number: i32, width: i32, height: i32, text_spans: Array<PdfTextSpan>, images: Array<PdfImageRef>) -> PdfPage ![] {
-    return PdfPage {
+    return {
         number = number,
         width = width,
         height = height,
@@ -35,7 +35,7 @@ public flow pdf_page(number: i32, width: i32, height: i32, text_spans: Array<Pdf
 }
 
 public flow outline_entry(title: string, page: i32, level: i32) -> PdfOutline ![] {
-    return PdfOutline {
+    return {
         title = title,
         page = page,
         level = level,
@@ -76,7 +76,8 @@ public flow is_supported_image_media_type(media_type: string) -> bool ![] {
     }
     var subtype = "";
     var first = true;
-    for part in split(normalized, "image/") limit Iterations(4) {
+    @limits([Iterations(4)])
+    for part in split(normalized, "image/") {
         if first {
             first = false;
         } else {
@@ -114,7 +115,8 @@ public flow is_valid_page(page: PdfPage) -> bool ![] {
     if page.number <= 0 || page.width <= 0 || page.height <= 0 {
         return false;
     }
-    for span in page.text_spans limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for span in page.text_spans {
         if span.page != page.number || !is_valid_text_span(span) {
             return false;
         }
@@ -122,7 +124,8 @@ public flow is_valid_page(page: PdfPage) -> bool ![] {
             return false;
         }
     }
-    for image in page.images limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for image in page.images {
         if image.page != page.number || !is_valid_image_ref(image) {
             return false;
         }
@@ -139,14 +142,16 @@ public flow is_valid_outline(outline: PdfOutline) -> bool ![] {
 
 flow count_document_pages(document: PdfDocument) -> i32 ![] {
     var count = 0;
-    for page in document.pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
         count = count + 1;
     }
     return count;
 }
 
 public flow document_has_page(document: PdfDocument, page_number: i32) -> bool ![] {
-    for page in document.pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
         if page.number == page_number {
             return true;
         }
@@ -155,7 +160,8 @@ public flow document_has_page(document: PdfDocument, page_number: i32) -> bool !
 }
 
 flow page_number_seen(numbers: Array<i32>, page_number: i32) -> bool ![] {
-    for seen in numbers limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for seen in numbers {
         if seen == page_number {
             return true;
         }
@@ -165,7 +171,8 @@ flow page_number_seen(numbers: Array<i32>, page_number: i32) -> bool ![] {
 
 public flow document_page_numbers_unique(document: PdfDocument) -> bool ![] {
     var seen: Array<i32> = [];
-    for page in document.pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
         if page_number_seen(seen, page.number) {
             return false;
         }
@@ -187,12 +194,14 @@ public flow is_valid_document(document: PdfDocument) -> bool ![] {
     {
         return false;
     }
-    for page in document.pages limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for page in document.pages {
         if !is_valid_page(page) {
             return false;
         }
     }
-    for outline in document.outline limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for outline in document.outline {
         if !is_valid_outline(outline) || !document_has_page(document, outline.page) {
             return false;
         }

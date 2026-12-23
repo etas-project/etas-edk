@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-cross-package-matrix
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 edk_algorithm = { path = "../../../../packages/edk-algorithm", import = "edk.algorithm" }
 edk_browser = { path = "../../../../packages/edk-browser", import = "edk.browser" }
 edk_docs = { path = "../../../../packages/edk-docs", import = "edk.docs" }

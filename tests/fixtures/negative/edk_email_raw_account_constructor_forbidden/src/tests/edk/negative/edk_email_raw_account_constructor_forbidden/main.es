@@ -10,11 +10,11 @@ import edk.email.types.{EmailAccount, EmailAccountSpec, EmailAddress};
 flow checked_address(value: string) -> EmailAddress ![Error<AddressError>] {
     return match parse_address(value) {
         Ok(address) => address,
-        Err(error) => perform Error<AddressError>.raise(error),
+        Err(error) => perform Error::raise<AddressError>(error),
     };
 }
 
-flow main(args: Array<string>) -> i32 ![EdkEmail.send, Error<AddressError>, Error<EmailError>] {
+flow main(args: Array<string>) -> i32 ![EdkEmail::send, Error<AddressError>, Error<EmailError>] {
     let address = checked_address("ops@example.com");
     let spec = EmailAccountSpec {
         id = "ops/team",

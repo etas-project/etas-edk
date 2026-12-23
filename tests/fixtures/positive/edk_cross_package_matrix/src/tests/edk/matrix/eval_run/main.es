@@ -5,9 +5,8 @@ import edk.eval.errors.EvalError;
 import edk.eval.golden.{compare_golden, eval_case, eval_result, eval_suite, golden_output, is_valid_eval_case, is_valid_eval_result, is_valid_eval_suite, read_fixture, write_result};
 import edk.eval.mocks.eval_store.{count_cases, sample_fixture};
 import edk.eval.trace.{empty_trace, is_valid_trace, match_trace};
-import edk.workspace.effects.EdkWorkspace;
 
-flow main(args: Array<string>) -> i32 ![EdkEval.read, EdkEval.write, EdkWorkspace.read, EdkWorkspace.write, Error<EvalError>] {
+flow main(args: Array<string>) -> i32 ![EdkEval::read, EdkEval::write, Error<EvalError>] {
     let suite = eval_suite("matrix", "tests/matrix");
     let case_one = eval_case("research-assistant", "input", "ok");
     let fixture = sample_fixture();

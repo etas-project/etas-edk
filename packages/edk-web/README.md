@@ -16,18 +16,20 @@ Initial source modules:
 - `edk.web.tools.search`
 - `edk.web.tools.fetch`
 
-`search`, `fetch`, and `crawl` perform package-owned `EdkWeb.*` actions and
+`search`, `fetch`, and `crawl` perform package-owned `EdkWeb` actions and
 return untrusted wrapper types where external content crosses into Etas. No
 default network, provider, search, or crawl handler is published in this slice.
 
-The current action family form is `EdkWeb.fetch` and `EdkWeb.crawl`. Domain
+The current action family form is `EdkWeb::fetch` and `EdkWeb::crawl`. Domain
 authority is runtime URL payload data until package metadata can publish
 payload-aware policies or a typed static selector. The gap is tracked in
 `std-requirements/substrate-gaps.md`.
 
-HTTP-backed provider handlers are intentionally pending. `fetch.page_from_http`
-is a pure decoder helper over an already supplied `HttpResponse`; it is not a
-default fetch handler.
+This package depends only on `std`. The transparent records
+`edk.web.types.Url` and `edk.web.types.HttpResponse` describe data that
+can be supplied by a separate client. `fetch.page_from_http` consumes an
+already decoded response and returns an untrusted page. The URL contains
+the effective port, which participates in same-origin checks.
 
 `edk.web.package_smoke` now covers deterministic URL canonicalization that
 normalizes scheme/host/path, preserves query strings, and removes fragments,
@@ -41,16 +43,19 @@ mock search filtering with provider/text/language query validation and limit
 enforcement.
 Provider and language tokens are intentionally conservative and reject path,
 authority, and control separators. The mock module also exposes deterministic
-untrusted page and crawl-result constructors for fetch/crawl fixtures; these
-are data constructors, not fetch or crawl handlers. Nested URL fields in
-`edk.web.types` use `edk.http.types.Url` directly so web pages, search results,
-crawl results, and sanitizer records preserve explicit URL authority including
-ports.
-`trust.sanitize_html` does not structurally rewrite HTML; without a
-parser/rewriter substrate it only preserves plain text and returns an empty
-sanitized value when markup or active-content markers are detected. Empty search
-queries are invalid and the deterministic mock search returns no results for
-them rather than treating an empty string as a full-index match. The fixture
-`tests/fixtures/positive/edk_web_pure_surface` mirrors that pure surface for
-downstream package-style consumption and now passes package-mode
-`pkg update`, `pkg lock`, `check`, and `run`.
+untrusted page and crawl-result constructors for fetch and crawl fixtures.
+
+## HTML trust boundary
+
+`trust.filter_html(url, text)` returns a `FilteredHtml` with an
+`Untrusted<string>` payload. It preserves plain text and clears input containing
+markup or active-content markers. A string check cannot issue trust evidence.
+
+`trust.sanitize_html(url, input, strategy)` takes an `Untrusted<string>` and
+an explicit `std.security.declassify.SanitizationStrategy<string, string>`.
+It delegates to `std.security.declassify.sanitize` and propagates
+`Error<SecurityError>` on failure. The resulting `SanitizedHtml` carries
+the evidence for that specific strategy and retains the source URL.
+
+The package smoke and `tests/fixtures/positive/edk_web_pure_surface` use
+the pure filter. They require no privileged strategy binding.

@@ -30,7 +30,7 @@ flow is_safe_store_token(value: string) -> bool ![] {
 }
 
 public flow metadata(key: string, value: string) -> VectorMetadata ![] {
-    return VectorMetadata { key = trim(key), value = value };
+    return { key = trim(key), value = value };
 }
 
 public flow is_valid_metadata(item: VectorMetadata) -> bool ![] {
@@ -45,7 +45,8 @@ public flow empty_metadata() -> Array<VectorMetadata> ![] {
 }
 
 flow all_metadata_valid(entries: Array<VectorMetadata>) -> bool ![] {
-    for item in entries limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for item in entries {
         if !is_valid_metadata(item) {
             return false;
         }
@@ -54,7 +55,7 @@ flow all_metadata_valid(entries: Array<VectorMetadata>) -> bool ![] {
 }
 
 public flow vector_record(id: string, text: string, embedding: Embedding) -> VectorRecord ![] {
-    return VectorRecord {
+    return {
         id = trim(id),
         text = text,
         embedding = embedding,
@@ -63,7 +64,7 @@ public flow vector_record(id: string, text: string, embedding: Embedding) -> Vec
 }
 
 public flow vector_record_with_metadata(id: string, text: string, embedding: Embedding, metadata: Array<VectorMetadata>) -> VectorRecord ![] {
-    return VectorRecord {
+    return {
         id = trim(id),
         text = text,
         embedding = embedding,
@@ -116,12 +117,12 @@ public flow record_compatible_with_query(query: VectorQuery, record: VectorRecor
         && query.embedding.dimensions == record.embedding.dimensions;
 }
 
-public flow search(store: VectorStoreRef, query: VectorQuery) -> VectorSearchResult ![EdkVector.search, Error<VectorError>] {
-    return perform EdkVector.search(store, query);
+public flow search(store: VectorStoreRef, query: VectorQuery) -> VectorSearchResult ![EdkVector::search, Error<VectorError>] {
+    return perform EdkVector::search(store, query);
 }
 
-public flow upsert(store: VectorStoreRef, records: Array<VectorRecord>) -> VectorWriteReceipt ![EdkVector.write, Error<VectorError>] {
-    return perform EdkVector.write(store, records);
+public flow upsert(store: VectorStoreRef, records: Array<VectorRecord>) -> VectorWriteReceipt ![EdkVector::write, Error<VectorError>] {
+    return perform EdkVector::write(store, records);
 }
 
 flow is_safe_metadata_key(value: string) -> bool ![] {

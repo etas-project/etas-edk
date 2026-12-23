@@ -1,5 +1,10 @@
 # EDK Package Implementation Design
 
+> Historical planning document. The current language specification leaves
+> package selection to applications. See [architecture](edk-architecture.md)
+> and [verification](../../tests/package-status.md) for the current package
+> boundaries, syntax and test results.
+
 This document designs the code-level structure of every first-wave EDK package.
 It names future `.es` modules, public API contracts, package-handler
 boundaries, mocks, policies, and tests, but it does not add implementation

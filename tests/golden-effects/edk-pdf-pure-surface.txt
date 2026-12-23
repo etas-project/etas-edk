@@ -34,5 +34,5 @@ Non-goals:
 - no page renderer;
 - no default handler;
 - no placeholder image or artifact id;
-- no path-scoped `EdkPdf.read` replay until package-defined action scope
+- no path-scoped `EdkPdf::read` replay until package-defined action scope
   metadata exists.

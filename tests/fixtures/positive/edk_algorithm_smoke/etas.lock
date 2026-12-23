@@ -1,0 +1,20 @@
+version = 1
+manifest_fingerprint = "etas-lock-input:v1|package=edk-algorithm-smoke|version=0.1.0|edition=2026|dependency:edk_algorithm:import=edk.algorithm,path=../../../../packages/edk-algorithm|dependency:std:version=0.16"
+
+[[package]]
+name = "edk-algorithm"
+version = "0.2.0"
+source = "vendor+.etas/vendor/edk/algorithm"
+checksum = "blake3:691749239ab652ec483925546baaf4bde9ccb4ae7728498f714cd8860fb5d8cf"
+dependencies = ["std|std|0.16.0"]
+import_root = "edk.algorithm"
+metadata_fingerprint = "blake3:a7f4d265c932bd2f663d58ee5797f5c2bdfa4f770e8d54b63593ec0df036b192"
+
+[[package]]
+name = "std"
+version = "0.16.0"
+source = "builtin"
+checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+dependencies = []
+import_root = "std"
+metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"

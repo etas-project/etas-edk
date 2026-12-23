@@ -52,22 +52,22 @@ flow check_assertions_and_diff() -> i32 ![Error<EvalError>] {
 }
 
 flow check_trace_matching() -> i32 ![Error<EvalError>] {
-    let expected = trace([trace_expectation("EdkWorkspace.read", 1), trace_expectation("EdkEval.write", 2)]);
-    let actual = trace([trace_expectation("EdkWorkspace.read", 1), trace_expectation("EdkEval.write", 2)]);
-    let wrong_order = trace([trace_expectation("EdkWorkspace.read", 2), trace_expectation("EdkEval.write", 1)]);
+    let expected = trace([trace_expectation("EdkWorkspace::read", 1), trace_expectation("EdkEval::write", 2)]);
+    let actual = trace([trace_expectation("EdkWorkspace::read", 1), trace_expectation("EdkEval::write", 2)]);
+    let wrong_order = trace([trace_expectation("EdkWorkspace::read", 2), trace_expectation("EdkEval::write", 1)]);
     let matched = match_trace(expected, actual);
     let pure_matched = matches(expected, actual);
     let mismatched = match_trace(expected, wrong_order);
-    let ordered_wrong_actions = trace([trace_expectation("EdkEval.write", 1), trace_expectation("EdkWorkspace.read", 2)]);
+    let ordered_wrong_actions = trace([trace_expectation("EdkEval::write", 1), trace_expectation("EdkWorkspace::read", 2)]);
     let ordered_mismatch = match_trace(expected, ordered_wrong_actions);
-    let out_of_sequence = trace([trace_expectation("EdkEval.write", 2), trace_expectation("EdkWorkspace.read", 1)]);
+    let out_of_sequence = trace([trace_expectation("EdkEval::write", 2), trace_expectation("EdkWorkspace::read", 1)]);
     let out_of_sequence_result = match_trace(out_of_sequence, out_of_sequence);
     let duplicate_expected = trace([trace_expectation("A", 1), trace_expectation("A", 1)]);
     let duplicate_actual = trace([trace_expectation("A", 1), trace_expectation("B", 2)]);
     let duplicate_mismatch = match_trace(duplicate_expected, duplicate_actual);
     let invalid_expectation = trace_expectation("", 0);
-    let unsafe_action_expectation = trace_expectation("EdkEval.write/bad", 1);
-    let tab_action_expectation = trace_expectation("EdkEval.write\tbad", 1);
+    let unsafe_action_expectation = trace_expectation("EdkEval::write/bad", 1);
+    let tab_action_expectation = trace_expectation("EdkEval::write\tbad", 1);
     let invalid_trace = trace([invalid_expectation]);
     let invalid_trace_result = match_trace(invalid_trace, invalid_trace);
 
@@ -80,17 +80,17 @@ flow check_trace_matching() -> i32 ![Error<EvalError>] {
     if is_valid_trace_expectation(invalid_expectation) { return 0; }
     if is_valid_trace_expectation(unsafe_action_expectation) { return 0; }
     if is_valid_trace_expectation(tab_action_expectation) { return 0; }
-    if !is_safe_action_name("EdkEval.write") { return 0; }
-    if is_safe_action_name("EdkEval.write/bad") { return 0; }
-    if is_safe_action_name("EdkEval.write\tbad") { return 0; }
-    if is_safe_action_name("EdkEval.write@bad") { return 0; }
-    if is_safe_action_name("EdkEval.write;bad") { return 0; }
-    if !contains_expectation(actual, trace_expectation("EdkEval.write", 2)) { return 0; }
+    if !is_safe_action_name("EdkEval::write") { return 0; }
+    if is_safe_action_name("EdkEval::write/bad") { return 0; }
+    if is_safe_action_name("EdkEval::write\tbad") { return 0; }
+    if is_safe_action_name("EdkEval::write@bad") { return 0; }
+    if is_safe_action_name("EdkEval::write;bad") { return 0; }
+    if !contains_expectation(actual, trace_expectation("EdkEval::write", 2)) { return 0; }
     if !matched.ok { return 0; }
     if !pure_matched.ok { return 0; }
     if mismatched.ok { return 0; }
     if ordered_mismatch.ok { return 0; }
-    if ordered_mismatch.message != "trace order mismatch: expected=EdkWorkspace.read" { return 0; }
+    if ordered_mismatch.message != "trace order mismatch: expected=EdkWorkspace::read" { return 0; }
     if out_of_sequence_result.ok { return 0; }
     if duplicate_mismatch.ok { return 0; }
     if invalid_trace_result.ok { return 0; }

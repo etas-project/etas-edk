@@ -1,10 +1,8 @@
 Expected source-level action coverage for
 `tests/fixtures/positive/edk_tool_mock_surface`.
 
-Package-mode `pkg update`, `pkg lock`, and `check` currently succeed. Runtime
-execution is still blocked because imported pure `tool` aliases are not exposed
-as callable runtime values; this file records the intended action surface
-without treating mocks as handlers.
+This file describes the expected action surface. See tests/package-status.md
+for the current consumer check and its first blocking dependency.
 
 Scenario: `tool-http-db`
 
@@ -21,19 +19,19 @@ Scenario: `tool-http-db`
 Scenario: `tool-browser-git`
 
 - `edk.browser.tools.page.open_page`
-  expected actions: [EdkBrowser.navigate]
+  expected actions: [EdkBrowser::navigate]
 - `edk.browser.tools.page.click_selector`
-  expected actions: [EdkBrowser.click]
+  expected actions: [EdkBrowser::click]
 - `edk.browser.tools.page.read_page`
-  expected actions: [EdkBrowser.read]
+  expected actions: [EdkBrowser::read]
 - Browser pure checks cover session origin normalization, selector parsing,
   valid CSS selectors, and deterministic snapshot node counting.
 - `edk.git.tools.repo.repo_status`
-  expected actions: [EdkGit.read]
+  expected actions: [EdkGit::read]
 - `edk.git.tools.repo.show_diff`
-  expected actions: [EdkGit.read]
+  expected actions: [EdkGit::read]
 - `edk.git.tools.repo.apply_patch`
-  expected actions: [EdkGit.write]
+  expected actions: [EdkGit::write]
 - Git pure checks cover repository reference validation and patch validation.
 - `edk.git.mocks.repo.clean_read_result`
   expected actions: []
@@ -41,15 +39,15 @@ Scenario: `tool-browser-git`
 Scenario: `tool-vector-workspace`
 
 - `edk.vector.tools.retrieve.retrieve_context`
-  expected actions: [EdkEmbedding.embed, EdkVector.search]
+  expected actions: [EdkEmbedding::embed, EdkVector::search]
 - `edk.vector.tools.retrieve.search_vectors`
-  expected actions: [EdkVector.search]
+  expected actions: [EdkVector::search]
 - `edk.vector.tools.retrieve.upsert_document_chunks`
-  expected actions: [EdkVector.write]
+  expected actions: [EdkVector::write]
 - Vector pure checks cover valid filters, value-only filter rejection,
   metadata matching, wildcard query construction, and store/model references.
 - `edk.workspace.tools.files.list_files`
-  expected actions: [EdkWorkspace.list]
+  expected actions: [EdkWorkspace::list]
 - Workspace pure checks cover path escape rejection and path-scope matching.
 - `edk.workspace.mocks.filesystem.directory_entry`
   expected actions: []
@@ -57,24 +55,24 @@ Scenario: `tool-vector-workspace`
 Scenario: `tool-email-github`
 
 - `edk.email.tools.mail.send_email`
-  expected actions: [EdkEmail.send]
+  expected actions: [EdkEmail::send]
 - `edk.email.tools.mail.search_mailbox`
-  expected actions: [EdkEmail.read]
+  expected actions: [EdkEmail::read]
 - Email pure/mock checks cover address parsing, draft idempotency data,
   accepted receipt construction, and empty mailbox pages.
 - `edk.github.tools.issues.create_issue`
-  expected actions: [EdkGitHub.issue_create, Secret.read]
+  expected actions: [EdkGitHub::issue_create, Secret::read]
 - `edk.github.tools.prs.comment_on_pr`
-  expected actions: [EdkGitHub.pr_comment, Secret.read]
+  expected actions: [EdkGitHub::pr_comment, Secret::read]
 - `edk.github.tools.prs.read_pr`
-  expected actions: [EdkGitHub.read, Secret.read]
+  expected actions: [EdkGitHub::read, Secret::read]
 - GitHub pure/mock checks cover repo validation, issue draft labels, pull
   request refs, and deterministic REST result constructors.
 
 Scenario: `tool-docs-pdf-eval`
 
 - `edk.docs.tools.convert.convert_document`
-  expected actions: [EdkDocs.convert]
+  expected actions: [EdkDocs::convert]
 - `edk.docs.tools.convert.extract_markdown_summary`
   expected actions: []
 - `edk.docs.tools.convert.sanitize_html`
@@ -82,13 +80,13 @@ Scenario: `tool-docs-pdf-eval`
 - Docs pure/mock checks cover format construction, sample document IO shapes,
   markdown summary parsing, and plain-text sanitization.
 - `edk.pdf.tools.pdf.extract_pdf_text`
-  expected actions: [EdkPdf.read, EdkWorkspace.read]
+  expected actions: [EdkPdf::read, EdkWorkspace::read]
 - `edk.pdf.tools.pdf.pdf_citations`
-  expected actions: [EdkPdf.read, EdkWorkspace.read]
+  expected actions: [EdkPdf::read, EdkWorkspace::read]
 - PDF pure/mock checks cover valid single-page documents and citation tool
   action boundaries without rendering pages.
 - `edk.eval.tools.eval.run_eval_case`
-  expected actions: [EdkEval.read, EdkWorkspace.read]
+  expected actions: [EdkEval::read]
 - Eval pure/mock checks cover suite validation, deterministic fixture
   construction, and write-receipt data construction without running cases.
 

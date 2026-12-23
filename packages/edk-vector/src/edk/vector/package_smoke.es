@@ -1,7 +1,8 @@
 module edk.vector.package_smoke;
 
+import std.runtime.error.BudgetExceeded;
 import edk.vector.embed.{embedding, embedding_matches_model, embedding_model, is_valid_embedding_model};
-import edk.vector.mocks.store.{empty_search_result, fixture_record, search_result, search_hit, single_hit_result, write_receipt};
+import edk.vector.mocks.store.{empty_search_result, fixture_embedding, fixture_record, search_result, search_hit, single_hit_result, write_receipt};
 import edk.vector.pure.chunking.{chunking_policy, default_chunking_policy, is_valid_chunking_policy, is_valid_line_chunking_policy, line_chunking_policy, line_chunks, line_chunks_with_policy};
 import edk.vector.pure.filter_match.{is_valid_filter, is_wildcard_filter, record_matches};
 import edk.vector.pure.similarity.{dot_i32, is_valid_embedding, l1_distance_i32, same_dimensions, squared_l2_distance_i32};
@@ -10,17 +11,18 @@ import edk.vector.types.{Embedding, TextChunk};
 
 flow count_chunks(chunks: Array<TextChunk>) -> i32 ![] {
     var total = 0;
-    for chunk in chunks limit Iterations(65536) {
+    @limits([Iterations(65536)])
+    for chunk in chunks {
         total = total + 1;
     }
     return total;
 }
 
-flow main(args: Array<string>) -> i32 ![Error<IndexError>] {
+flow main(args: Array<string>) -> i32 ![Error<IndexError>, Error<BudgetExceeded>] {
     let left = embedding([1, 2, 3]);
-    let right = embedding([2, 2, 2]);
+    let right = fixture_embedding(2, 3);
     let incompatible = embedding([1, 2]);
-    let malformed = Embedding { values = [1, 2], dimensions = 3 };
+    let malformed: Embedding = { values = [1, 2], dimensions = 3 };
     let score = dot_i32(left, right);
     let distance = l1_distance_i32(left, right);
     let squared_distance = squared_l2_distance_i32(left, right);

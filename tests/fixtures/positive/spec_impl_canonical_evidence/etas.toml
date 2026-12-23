@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/spec-impl-canonical-evid
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "spec-impl-canonical-evidence-positive"

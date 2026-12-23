@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/runtime-action-scope-val
 root = "src"
 
 [dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }
 
 [[bin]]
 name = "runtime-action-scope-value-forbidden-negative"

@@ -17,4 +17,4 @@ members = [
 ]
 
 [workspace.dependencies]
-std = { version = "0.1" }
+std = { version = "0.16" }

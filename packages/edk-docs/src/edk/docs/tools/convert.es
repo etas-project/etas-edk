@@ -7,7 +7,7 @@ import edk.docs.pure.html_sanitize.sanitize as sanitize_flow;
 import edk.docs.pure.markdown_parse.parse_single_line;
 import edk.docs.types.{DocumentFormat, DocumentInput, DocumentOutput, HtmlDocument, MarkdownDocument};
 
-public tool convert_document(input: DocumentInput, target: DocumentFormat) -> DocumentOutput ![EdkDocs.convert, Error<DocsError>] {
+public tool convert_document(input: DocumentInput, target: DocumentFormat) -> DocumentOutput ![EdkDocs::convert, Error<DocsError>] {
     return convert_flow(input, target);
 }
 
