@@ -6,6 +6,7 @@ members = [
   "packages/edk-email",
   "packages/edk-db",
   "packages/edk-vector",
+  "packages/edk-orchestration",
   "packages/edk-algorithm",
   "packages/edk-browser",
   "packages/edk-git",
@@ -17,4 +18,4 @@ members = [
 ]
 
 [workspace.dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }

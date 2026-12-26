@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/custom-action-scope-gap-
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 
 [[bin]]
 name = "custom-action-scope-gap-negative"

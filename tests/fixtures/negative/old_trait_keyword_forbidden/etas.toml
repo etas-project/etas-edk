@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/old-trait-keyword-forbid
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 
 [[bin]]
 name = "old-trait-keyword-forbidden-negative"

@@ -1,7 +1,7 @@
 # edk-json
 
 JSON document parsing, access, construction, serialization and comparison for
-Etas. Package version `0.2.0` uses std `0.16`.
+Etas. Package version `0.3.0` uses std `0.17`.
 
 The parser and array reader preserve number lexemes and object member order.
 They use `std.json.parse` to decode Unicode escape fragments. The serializer

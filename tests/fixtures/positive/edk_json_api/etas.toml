@@ -7,7 +7,7 @@ edition = "2026"
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 edk_json = { path = "../../../../packages/edk-json", import = "edk.json" }
 
 [[bin]]

@@ -18,7 +18,7 @@ for i,raw in enumerate(invalid):
     calls.append(f'if parse(read_line()).cursor.ok {{ println("FAIL invalid {i}"); }}')
 calls.append('var i=0; while i<32 { if parse("\\\"" + control(i) + "\\\"").cursor.ok { println("FAIL raw control"); } i=i+1; }')
 put("src/review/main.es",'module review.main;\nimport edk.json.parser.parse;\nimport edk.json.serializer.stringify;\nimport edk.json.unicode.control;\nimport std.io.{println,read_line};\nflow main(args:Array<string>)->i32 ![Error<IndexError>,Error<IOError>] {\n'+"\n".join(calls)+'\nreturn 0;\n}\n')
-put("etas.toml",'[package]\nname="unicode-review"\nversion="0.1.0"\nedition="2026"\n[source]\nroot="src"\n[dependencies]\nstd={version="0.16"}\n[[bin]]\nname="review"\nmodule="review.main"\nflow="main"\n')
+put("etas.toml",'[package]\nname="unicode-review"\nversion="0.1.0"\nedition="2026"\n[source]\nroot="src"\n[dependencies]\nstd={version="0.17"}\n[[bin]]\nname="review"\nmodule="review.main"\nflow="main"\n')
 etas=os.environ.get("ETAS","etas")
 env={k:v for k,v in os.environ.items() if not k.startswith("ETAS_HOST_MODEL")};env["ETAS_HOST_MEMORY"]="memory"
 for args in (["pkg","lock",str(probe)],["run","--quiet","--cache","off","--allow-effects","--format","text",str(probe)]):

@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-workspace-nominal-sa
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 edk_workspace = { path = "../../../../packages/edk-workspace", import = "edk.workspace" }
 
 [[bin]]

@@ -11,11 +11,12 @@ Packages use ordinary Etas code and public standard-library facilities. They
 follow the same type, effect, and host-permission rules as application code;
 installing a package does not grant it access to external services.
 
-The 14 packages target Etas 0.38.1 with std 0.16.0. With an ABC-enabled SDK,
-run `python3 tests/compile_packages.py` to check all workspace members and
-compile their default entries for Agent Runtime from a clean copy.
-See [verification status](tests/package-status.md) for package builds and
-known limitations when importing packages as dependencies.
+EDK 0.3.0 contains 15 packages targeting Etas 0.39.0 and std 0.17.0.
+With an ABC-enabled SDK, run `python3 tests/compile_packages.py --run` to
+check all workspace members, compile their default entries for Agent Runtime
+and execute each entry from a clean copy.
+The [verification report](tests/package-status.md) records the package
+builds and known limitations when importing packages as dependencies.
 
 ## Quickstart
 

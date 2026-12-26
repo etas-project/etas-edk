@@ -1,20 +1,20 @@
 version = 1
-manifest_fingerprint = "etas-lock-input:v1|package=edk-db-pure-surface|version=0.1.0|edition=2026|dependency:edk_db:import=edk.db,path=../../../../packages/edk-db|dependency:std:version=0.16"
+manifest_fingerprint = "etas-lock-input:v1|package=edk-db-pure-surface|version=0.1.0|edition=2026|dependency:edk_db:import=edk.db,path=../../../../packages/edk-db|dependency:std:version=0.17"
 
 [[package]]
 name = "edk-db"
-version = "0.2.0"
+version = "0.3.0"
 source = "vendor+.etas/vendor/edk/db"
-checksum = "blake3:a6d2b5e12ed61ec283955b023064b6889efc07486d4b3f0a305a8fbfbd3268e1"
-dependencies = ["std|std|0.16.0"]
+checksum = "blake3:1bcbbfd6debe12dc818516978d4a272c366ee58ab800531ec632a3ec73970809"
+dependencies = ["std|std|0.17.0"]
 import_root = "edk.db"
-metadata_fingerprint = "blake3:d86a352730aa30d0715e772d9a5b2d7a0e32625c10356d05bc7576c6cb63ab28"
+metadata_fingerprint = "blake3:a336745c522845883bdc0a0eebbeb0edfaabf5b9831ccc3b895ce30f7ef667d0"
 
 [[package]]
 name = "std"
-version = "0.16.0"
+version = "0.17.0"
 source = "builtin"
-checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+checksum = "builtin:std:artifact:0.17.0:blake3:ef93ca5aaead431911c11998148bd1a8c5d0232e961343fd8967731e56f59511"
 dependencies = []
 import_root = "std"
-metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+metadata_fingerprint = "builtin:std:artifact:0.17.0:blake3:ef93ca5aaead431911c11998148bd1a8c5d0232e961343fd8967731e56f59511"

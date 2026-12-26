@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/alias-transparent-host-p
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 
 [[bin]]
 name = "alias-transparent-host-positive"

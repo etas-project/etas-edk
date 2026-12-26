@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-std-requirements/std-req-http-std
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 
 [[bin]]
 name = "std-req-http-std-bytes-len-runtime"

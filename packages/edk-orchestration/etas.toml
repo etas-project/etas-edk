@@ -1,0 +1,18 @@
+[package]
+name = "edk-orchestration"
+version = "0.3.0"
+edition = "2026"
+license = "MIT OR Apache-2.0"
+description = "Official EDK orchestration package"
+repository = "https://github.com/etas-project/etas-edk"
+
+[source]
+root = "src"
+
+[dependencies]
+std = { version = "0.17" }
+
+[[bin]]
+name = "edk-orchestration-smoke"
+module = "edk.orchestration.package_smoke"
+flow = "main"

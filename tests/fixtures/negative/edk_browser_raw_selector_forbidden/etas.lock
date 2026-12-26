@@ -1,20 +1,20 @@
 version = 1
-manifest_fingerprint = "etas-lock-input:v1|package=edk-browser-raw-selector-forbidden|version=0.1.0|edition=2026|dependency:edk_browser:import=edk.browser,path=../../../../packages/edk-browser|dependency:std:version=0.16"
+manifest_fingerprint = "etas-lock-input:v1|package=edk-browser-raw-selector-forbidden|version=0.1.0|edition=2026|dependency:edk_browser:import=edk.browser,path=../../../../packages/edk-browser|dependency:std:version=0.17"
 
 [[package]]
 name = "edk-browser"
-version = "0.2.0"
+version = "0.3.0"
 source = "vendor+.etas/vendor/edk/browser"
-checksum = "blake3:d5eef87c54581e4e2c36ae4851b2c084f8bb21da729a9b7aff38c7ac34697bd9"
-dependencies = ["std|std|0.16.0"]
+checksum = "blake3:38ffa4876a46308f5e768cccceab4ae04b945cab5444165b81de6901068be666"
+dependencies = ["std|std|0.17.0"]
 import_root = "edk.browser"
-metadata_fingerprint = "blake3:f145f60056cfaeddedd15e525bcb0ba2b4e4cae01c5d1f6258680bdfa0a1803a"
+metadata_fingerprint = "blake3:7454e6d4871e3a591856731677f02c7a6f2ff891e92c2ef1bf134c597deb33c0"
 
 [[package]]
 name = "std"
-version = "0.16.0"
+version = "0.17.0"
 source = "builtin"
-checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+checksum = "builtin:std:artifact:0.17.0:blake3:ef93ca5aaead431911c11998148bd1a8c5d0232e961343fd8967731e56f59511"
 dependencies = []
 import_root = "std"
-metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+metadata_fingerprint = "builtin:std:artifact:0.17.0:blake3:ef93ca5aaead431911c11998148bd1a8c5d0232e961343fd8967731e56f59511"

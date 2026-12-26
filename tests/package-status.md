@@ -1,5 +1,39 @@
 # Package verification
 
+## EDK 0.3.0
+
+On macOS arm64, Etas CLI 0.39.0 with std 0.17.0 and etas-optimizing
+0.13.0 passed all four stages of `python3 tests/compile_packages.py --run`
+in a clean workspace.
+
+| Stage | Passed |
+| --- | ---: |
+| Dependency update | 15/15 |
+| Check all targets | 15/15 |
+| Compile default entries with `--target abc -O2` | 15/15 |
+| Execute default entries on the ABC interpreter | 15/15 |
+
+The separate `edk-vector` test for a zero-bound selection also passed on
+ABC. The `edk_json_api` consumer passed `check --all` and compiled both
+`main` and `reader` to ABC. Clean copies produced different metadata
+fingerprints for the local JSON dependency. Run `pkg update` in the
+consumer before checking or compiling it.
+
+The lock refresh covered the 51 previously tracked locks and the new
+orchestration package. It produced 50 locks. Two consumer fixtures still
+fail while exporting package metadata, before ABC compilation. Their
+source tests remain in place without the obsolete std 0.16 locks.
+
+| Consumer | Failure during `pkg update` |
+| --- | --- |
+| `edk_github_pure_surface` | Checked definition projection exceeds the remaining descriptor budget of 6,584 nodes. |
+| `edk_vector_pure_surface` | The returned selection contains a callable whose parent scope is unavailable at the export root. |
+
+The workspace counts cover default entries only. The consumer counts
+below belong to the previous release.
+
+## Historical results for EDK 0.2.0
+
 Measured on macOS arm64 with Etas CLI 0.38.1 (`d23efe1`), std 0.16.0,
 etas-optimizing 0.11.0 (local changes on `e34a220`) and Agent Runtime 0.13.0 (`f1792f5`).
 The [workspace manifest](../etas.toml) lists 14 packages with 202 Etas

@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-db-pure-surface"
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 edk_db = { path = "../../../../packages/edk-db", import = "edk.db" }
 
 [[bin]]

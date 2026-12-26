@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-web-pure-surface"
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 edk_web = { path = "../../../../packages/edk-web", import = "edk.web" }
 
 [[bin]]

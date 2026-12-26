@@ -5,10 +5,10 @@ facade, public HTTP API, configured request construction, pure helpers, wire
 lowering/decoding, transport composition, mocks, and package implementation
 handlers.
 
-With CLI 0.38.1 and std 0.16.0, `etas run packages/edk-http` exercises
-header handling, HTTP wire conversion and preflight. Building this package
-as a path dependency currently exceeds the package metadata limit of
-1,000,000 definition-header nodes during `etas pkg update`.
+Run `etas run packages/edk-http` to exercise header handling, HTTP wire
+conversion and preflight. In the [previous verification report](../../tests/package-status.md),
+building this package as a path dependency exceeded the package metadata
+limit of 1,000,000 definition-header nodes during `etas pkg update`.
 
 Primary public API:
 

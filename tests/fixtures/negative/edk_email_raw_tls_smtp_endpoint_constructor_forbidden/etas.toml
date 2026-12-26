@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-email-raw-tls-smtp-e
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 edk_email = { path = "../../../../packages/edk-email", import = "edk.email" }
 
 [[bin]]

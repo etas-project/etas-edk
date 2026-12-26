@@ -10,7 +10,7 @@ repository = "https://example.invalid/etas-edk-fixtures/edk-git-pure-surface"
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 edk_git = { path = "../../../../packages/edk-git", import = "edk.git" }
 
 [[bin]]

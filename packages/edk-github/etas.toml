@@ -1,6 +1,6 @@
 [package]
 name = "edk-github"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2026"
 license = "MIT OR Apache-2.0"
 description = "Official EDK GitHub package"
@@ -10,7 +10,7 @@ repository = "https://github.com/etas-project/etas-edk"
 root = "src"
 
 [dependencies]
-std = { version = "0.16" }
+std = { version = "0.17" }
 
 [[bin]]
 name = "edk-github-smoke"

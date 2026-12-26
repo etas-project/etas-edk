@@ -1,20 +1,20 @@
 version = 1
-manifest_fingerprint = "etas-lock-input:v1|package=edk-json-api-probe|version=0.1.0|edition=2026|dependency:edk_json:import=edk.json,path=../../../../packages/edk-json|dependency:std:version=0.16"
+manifest_fingerprint = "etas-lock-input:v1|package=edk-json-api-probe|version=0.1.0|edition=2026|dependency:edk_json:import=edk.json,path=../../../../packages/edk-json|dependency:std:version=0.17"
 
 [[package]]
 name = "edk-json"
-version = "0.2.0"
+version = "0.3.0"
 source = "vendor+.etas/vendor/edk/json"
-checksum = "blake3:2619796762c86eb22a814e90cbad09632298ba6169f041a4e4a0f8df6aa004b4"
-dependencies = ["std|std|0.16.0"]
+checksum = "blake3:67116221bdb78b6206087b144702f9a6cf4c9ccccc3a7c45b49307edbbe07e4b"
+dependencies = ["std|std|0.17.0"]
 import_root = "edk.json"
-metadata_fingerprint = "blake3:ce185b0f197e822fe7d8188f3a4e905164703baab8e70d4e8278b1ee8ab48b90"
+metadata_fingerprint = "blake3:7a1ed005b107fc9b6b4547593b6de6809c0757bc4437bef40abdcde8f8337a07"
 
 [[package]]
 name = "std"
-version = "0.16.0"
+version = "0.17.0"
 source = "builtin"
-checksum = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+checksum = "builtin:std:artifact:0.17.0:blake3:ef93ca5aaead431911c11998148bd1a8c5d0232e961343fd8967731e56f59511"
 dependencies = []
 import_root = "std"
-metadata_fingerprint = "builtin:std:artifact:0.16.0:blake3:e41450f0578236834d1fa9488ad2c757ae95669232614bb11ae1da154bdf0965"
+metadata_fingerprint = "builtin:std:artifact:0.17.0:blake3:ef93ca5aaead431911c11998148bd1a8c5d0232e961343fd8967731e56f59511"
